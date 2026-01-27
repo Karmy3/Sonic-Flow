@@ -1,0 +1,48 @@
+package com.example.sonicflow.di
+
+import android.content.Context
+import androidx.room.Room
+import com.example.sonicflow.data.dataSources.local.room.dao.UserDao
+import com.example.sonicflow.data.dataSources.local.room.db.SonicFlowDatabase
+import com.example.sonicflow.data.repository.AuthRepositoryImpl
+import com.example.sonicflow.data.repository.MusicRepositoryImpl
+import com.example.sonicflow.domain.repository.AuthRepository
+import com.example.sonicflow.domain.repository.MusicRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMusicRepository(impl: MusicRepositoryImpl): MusicRepository
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): SonicFlowDatabase {
+        return Room.databaseBuilder(
+            context,
+            SonicFlowDatabase::class.java,
+            "sonicflow_db"
+        ).build()
+    }
+
+    @Provides
+    fun provideUserDao(db: SonicFlowDatabase): UserDao = db.userDao()
+}

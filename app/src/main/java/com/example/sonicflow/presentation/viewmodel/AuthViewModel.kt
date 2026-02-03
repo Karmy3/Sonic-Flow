@@ -23,4 +23,14 @@ class AuthViewModel @Inject constructor(
             }
         }
     }
+
+    fun onSignInClicked(user: String, pass: String, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            // Appelle le repository pour connecter l'utilisateur
+            val success = authRepository.signIn(user, pass)
+            if (success) {
+                onSuccess() // Si la connexion a réussi, on déclenche le passage à l'écran suivant
+            }
+        }
+    }
 }

@@ -1,7 +1,7 @@
 package com.example.sonicflow.presentation.viewmodel
 
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.sonicflow.domain.model.Track
@@ -15,8 +15,8 @@ class HomeViewModel @Inject constructor(
     private val repository: MusicRepository
 ) : ViewModel() {
 
-    private val _tracks = mutableStateOf<List<Track>>(emptyList())
-    val tracks: State<List<Track>> = _tracks
+    private val _tracks = MutableLiveData(emptyList<Track>())
+    val tracks: LiveData<List<Track>> = _tracks
 
     init {
         loadMusic()

@@ -13,7 +13,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.sonicflow.presentation.viewmodel.AuthViewModel
 
 @Composable
@@ -27,13 +26,13 @@ fun AuthScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark) // Utilise ton noir 0xFF0F0E13
+            .background(BackgroundDark)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Sign Up / Se Connecter",
+            text = "Sign Up",
             color = Color.White,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold
@@ -41,7 +40,7 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Champ Username - Version Material 3
+        // Champ Username
         TextField(
             value = username,
             onValueChange = { username = it },
@@ -55,13 +54,13 @@ fun AuthScreen(
                 unfocusedTextColor = Color.White,
                 cursorColor = PurpleMain,
                 focusedIndicatorColor = PurpleMain,
-                unfocusedIndicatorColor = Color.Transparent // Cache la ligne quand pas focus
+                unfocusedIndicatorColor = Color.Transparent
             )
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Champ Password - Version Material 3 (Correction de l'erreur ici)
+        // Champ Password
         TextField(
             value = password,
             onValueChange = { password = it },
@@ -82,7 +81,6 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Bouton Violet
         Button(
             onClick = {
                 viewModel.onSignUpClicked(username, password) {
@@ -107,12 +105,19 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(onClick = { /* Switch mode */ }) {
+        TextButton(
+            onClick = {
+                viewModel.onSignInClicked(username, password) {
+                    onAuthSuccess()
+                }
+            }
+        ) {
             Text(
-                "No account? Sign Up / Se Connecter",
+                "No account? Sign In",
                 color = Color.Gray,
                 fontSize = 14.sp
             )
+
         }
     }
 }

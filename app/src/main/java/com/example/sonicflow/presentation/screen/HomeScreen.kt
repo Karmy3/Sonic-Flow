@@ -16,6 +16,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,7 +36,7 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onTrackClick: (Track) -> Unit
 ) {
-    val tracks = viewModel.tracks.value
+    val tracks = viewModel.tracks.observeAsState()
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -47,7 +48,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Library / Bibliothèque",
+                        text = "Library",
                         color = Color.White,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
@@ -76,12 +77,19 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            items(tracks) { track ->
+            items(tracks.value?.count()?:0) { index ->
                 // On passe l'action de clic à chaque item
-                TrackItem(
-                    track = track,
-                    onClick = { onTrackClick(track) }
-                )
+                val track = tracks.value?.get(index)
+                if(track==null){
+
+                }
+                else{
+                    TrackItem(
+                        track = track,
+                        onClick = { onTrackClick(track) }
+                    )
+                }
+
             }
         }
     }

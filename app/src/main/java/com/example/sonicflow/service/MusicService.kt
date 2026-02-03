@@ -18,7 +18,7 @@ class MusicService : MediaSessionService() {
         mediaSession = MediaSession.Builder(this, player).build()
     }
 
-    // Indispensable : permet aux autres parties de l'app de contrôler la musique
+    // Permet aux autres parties de l'app de contrôler la musique
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
         return mediaSession
     }

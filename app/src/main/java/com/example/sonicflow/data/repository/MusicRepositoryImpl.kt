@@ -1,5 +1,6 @@
 package com.example.sonicflow.data.repository
 
+import android.content.ContentUris
 import android.content.Context
 import android.provider.MediaStore
 import com.example.sonicflow.domain.model.Track
@@ -33,11 +34,20 @@ class MusicRepositoryImpl @Inject constructor(
             val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
 
             while (cursor.moveToNext()) {
+                // On récupère l'ID unique de la chanson
+                val id = cursor.getLong(idCol)
+
+                // On génère l'URI moderne au lieu d'utiliser le chemin "DATA" (path)
+                val contentUri = ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    id
+                ).toString()
+
                 tracks.add(Track(
-                    id = cursor.getLong(idCol),
+                    id = id,
                     title = cursor.getString(titleCol),
                     artist = cursor.getString(artistCol),
-                    path = cursor.getString(dataCol),
+                    path = contentUri, // On stocke l'URI ici dans ton modèle
                     duration = cursor.getLong(durationCol)
                 ))
             }

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,9 +36,12 @@ import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
 @Composable
 fun PlayerScreen(
     track: Track,
-    viewModel: PlayerViewModel = hiltViewModel()
+    viewModel: PlayerViewModel
 ) {
-    var isPlaying by remember { mutableStateOf(true) }
+    val isPlaying = viewModel.isPlaying
+
+    val title = if (viewModel.currentTitle.isNotEmpty()) viewModel.currentTitle else track.title
+    val artist = if (viewModel.currentArtist.isNotEmpty()) viewModel.currentArtist else track.artist
 
     Column(
         modifier = Modifier
@@ -72,8 +76,8 @@ fun PlayerScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        Text(text = track.title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(text = track.artist, color = Color.Gray, fontSize = 16.sp)
+        Text(text = title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(text = artist, color = Color.Gray, fontSize = 16.sp)
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -91,17 +95,18 @@ fun PlayerScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Default.SkipPrevious, "Prev", tint = Color.White, modifier = Modifier.size(40.dp))
+            // Bouton Précédent
+            IconButton(onClick = { viewModel.skipToPrevious() }) {
+                Icon(
+                    imageVector = Icons.Default.SkipPrevious,
+                    contentDescription = "Prev",
+                    tint = Color.White,
+                    modifier = Modifier.size(40.dp)
+                )
+            }
 
             FloatingActionButton(
-                onClick = {
-                    if (isPlaying) {
-                        isPlaying = false
-                    } else {
-                        viewModel.playTrack(track)
-                        isPlaying = true
-                    }
-                },
+                onClick = {viewModel.togglePlayPause()},
                 containerColor = PurpleMain,
                 shape = CircleShape
             ) {
@@ -113,7 +118,15 @@ fun PlayerScreen(
                 )
             }
 
-            Icon(Icons.Default.SkipNext, "Next", tint = Color.White, modifier = Modifier.size(40.dp))
+            // Bouton Suivant
+            IconButton(onClick = { viewModel.skipToNext() }) {
+                Icon(
+                    imageVector = Icons.Default.SkipNext,
+                    contentDescription = "Next",
+                    tint = Color.White,
+                    modifier = Modifier.size(40.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(40.dp))

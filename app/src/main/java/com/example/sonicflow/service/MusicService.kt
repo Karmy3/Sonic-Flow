@@ -30,6 +30,7 @@ class MusicService : MediaSessionService() {
             release()
             mediaSession = null
         }
+
         super.onDestroy()
     }
 }

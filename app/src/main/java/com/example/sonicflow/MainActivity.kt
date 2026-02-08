@@ -84,7 +84,7 @@ class MainActivity : ComponentActivity() {
                         viewModel = viewModel,
                         onTrackClick = { track ->
                             selectedTrack = track
-                            playerViewModel.playTrack(track)
+                            playerViewModel.playTrack(track, viewModel.tracks.value)
                             navController.navigate("player")
                         }
                     )
@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                 // Écran 3 : Le Lecteur
                 composable("player") {
                     selectedTrack?.let { track ->
-                        PlayerScreen(track = track)
+                        PlayerScreen(track = track, viewModel = playerViewModel)
                     }
                 }
 

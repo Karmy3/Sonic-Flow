@@ -96,11 +96,14 @@ class MainActivity : ComponentActivity() {
                         currentTrack = currentTrack,
                         isPlaying = isPlaying,
                         onTrackClick = { track ->
-                            playerViewModel.playTrack(track, viewModel.tracks.value)
+                            playerViewModel.playTrack(track, viewModel.tracks.value ?: emptyList())
                             navController.navigate("player")
                         },
                         onMiniPlayerClick = {
                             navController.navigate("player")
+                        },
+                        onSortSelected = { newSortOrder ->
+                            viewModel.setSortOrder(newSortOrder)
                         }
                     )
                 }

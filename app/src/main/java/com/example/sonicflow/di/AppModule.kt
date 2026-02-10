@@ -2,6 +2,8 @@ package com.example.sonicflow.di
 
 import android.content.Context
 import androidx.room.Room
+import coil.ImageLoader
+import coil.fetch.MediaDataSourceFetcher
 import com.example.sonicflow.data.dataSources.local.room.dao.UserDao
 import com.example.sonicflow.data.dataSources.local.room.db.SonicFlowDatabase
 import com.example.sonicflow.data.repository.AuthRepositoryImpl
@@ -45,4 +47,20 @@ object AppModule {
 
     @Provides
     fun provideUserDao(db: SonicFlowDatabase): UserDao = db.userDao()
+
+    @Provides
+    @Singleton
+    fun provideImageLoader(
+        @ApplicationContext context: Context
+    ): ImageLoader {
+        return ImageLoader.Builder(context)
+            .components {
+                // Remplace MediaDataSourceFetcher par VideoFrameDecoder
+                // C'est lui qui sait extraire les images des fichiers audio/vidéo
+                add(coil.decode.VideoFrameDecoder.Factory())
+            }
+            .crossfade(true)
+            .build()
+    }
 }
+

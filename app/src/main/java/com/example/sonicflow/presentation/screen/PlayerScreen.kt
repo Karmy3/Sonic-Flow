@@ -1,7 +1,9 @@
 package com.example.sonicflow.presentation.screen
 
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,16 +34,30 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.QueueMusic
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerScreen(
     track: Track,
-    viewModel: PlayerViewModel
+    viewModel: PlayerViewModel,
+    onBackClick: () -> Unit
 ) {
     val isPlaying = viewModel.isPlaying
 
     val title = if (viewModel.currentTitle.isNotEmpty()) viewModel.currentTitle else track.title
     val artist = if (viewModel.currentArtist.isNotEmpty()) viewModel.currentArtist else track.artist
+
+    // État pour afficher ou masquer le menu
+    var showMenu by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
 
     Column(
         modifier = Modifier
@@ -54,8 +70,21 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = Color.White)
-            Icon(Icons.Default.MoreVert, contentDescription = null, tint = Color.White)
+            IconButton(onClick = { onBackClick() }) {
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = "Minimize",
+                    tint = Color.White
+                )
+            }
+
+            IconButton(onClick = { showMenu = true }) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = "Options",
+                    tint = Color.White
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -71,7 +100,7 @@ fun PlayerScreen(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.MusicNote, contentDescription = null, tint = PurpleMain, modifier = Modifier.size(100.dp))
+            TrackImage(track = track, modifier = Modifier.fillMaxSize())
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -130,6 +159,50 @@ fun PlayerScreen(
         }
 
         Spacer(modifier = Modifier.height(40.dp))
+    }
+
+    if (showMenu) {
+        ModalBottomSheet(
+            onDismissRequest = { showMenu = false },
+            sheetState = sheetState,
+            containerColor = SurfaceDark, // Utilise tes couleurs personnalisées
+            contentColor = Color.White
+        ) {
+            // Liste des actions
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 32.dp, top = 8.dp)
+            ) {
+                OptionItem(
+                    icon = Icons.Default.QueueMusic,
+                    label = "Ajouter à la file d'attente"
+                ) {
+                    viewModel.addToQueue(track)
+                    showMenu = false
+                }
+
+                OptionItem(Icons.Default.Favorite, "Ajouter aux favoris") { /* Action */ }
+                OptionItem(Icons.Default.PlaylistAdd, "Ajouter à une playlist") { /* Action */ }
+                OptionItem(Icons.Default.Share, "Partager le morceau") { /* Action */ }
+                OptionItem(Icons.Default.Info, "Détails de la piste") { showMenu = false }
+            }
+        }
+    }
+
+}
+@Composable
+fun OptionItem(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = PurpleMain)
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(text = label, color = Color.White, fontSize = 16.sp)
     }
 }
 

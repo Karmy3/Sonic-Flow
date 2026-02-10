@@ -1,5 +1,6 @@
 package com.example.sonicflow
 
+import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -7,17 +8,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.presentation.screen.AuthScreen
 import com.example.sonicflow.presentation.screen.HomeScreen
 import com.example.sonicflow.presentation.screen.PlayerScreen
@@ -31,6 +26,14 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val permissionsToRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(
+                Manifest.permission.READ_MEDIA_AUDIO,
+                Manifest.permission.READ_MEDIA_IMAGES
+            )
+        } else {
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
         setContent {
             val navController = rememberNavController()
             val viewModel: HomeViewModel = hiltViewModel()
@@ -38,12 +41,18 @@ class MainActivity : ComponentActivity() {
             val playerViewModel: PlayerViewModel = hiltViewModel()
             val context = LocalContext.current
 
-            // 1. Créer le lanceur de permission
+            val currentTrack = playerViewModel.currentTrack
+            val isPlaying = playerViewModel.isPlaying
+
+            // 1. Création du lanceur de permission
             val permissionLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.RequestPermission()
-            ) { isGranted ->
-                if (isGranted) {
-                    // 2. Si autorisé, on recharge la musique
+                    ActivityResultContracts.RequestMultiplePermissions()
+            ) { permissions ->
+                // Si la permission AUDIO est accordée, on charge la liste
+                val audioGranted = permissions[Manifest.permission.READ_MEDIA_AUDIO] ?: false
+                val storageGranted = permissions[Manifest.permission.READ_EXTERNAL_STORAGE] ?: false
+
+                if (audioGranted || storageGranted) {
                     viewModel.loadMusic()
                 }
             }
@@ -58,11 +67,12 @@ class MainActivity : ComponentActivity() {
                     android.Manifest.permission.READ_EXTERNAL_STORAGE
                 }
 
-                permissionLauncher.launch(permission)
-            }
+                // Initialise la connexion au service audio
+                playerViewModel.setupController(context)
 
-            // État pour mémoriser la piste sélectionnée entre les écrans
-            var selectedTrack by remember { mutableStateOf<Track?>(null) }
+                // 2. On lance la demande groupée
+                permissionLauncher.launch(permissionsToRequest)
+            }
 
             NavHost(
                 navController = navController,
@@ -82,9 +92,14 @@ class MainActivity : ComponentActivity() {
                 composable("library") {
                     HomeScreen(
                         viewModel = viewModel,
+                        playerViewModel = playerViewModel,
+                        currentTrack = currentTrack,
+                        isPlaying = isPlaying,
                         onTrackClick = { track ->
-                            selectedTrack = track
                             playerViewModel.playTrack(track, viewModel.tracks.value)
+                            navController.navigate("player")
+                        },
+                        onMiniPlayerClick = {
                             navController.navigate("player")
                         }
                     )
@@ -92,8 +107,12 @@ class MainActivity : ComponentActivity() {
 
                 // Écran 3 : Le Lecteur
                 composable("player") {
-                    selectedTrack?.let { track ->
-                        PlayerScreen(track = track, viewModel = playerViewModel)
+                    currentTrack?.let { track ->
+                        PlayerScreen(
+                            track = track,
+                            viewModel = playerViewModel,
+                            onBackClick = { navController.popBackStack() }
+                        )
                     }
                 }
 

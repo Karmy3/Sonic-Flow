@@ -45,6 +45,7 @@ import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
 import coil.compose.AsyncImage
+import com.example.sonicflow.presentation.viewmodel.SortOrder
 
 val BackgroundDark = Color(0xFF0F0E13)
 val SurfaceDark = Color(0xFF1C1B21)
@@ -58,7 +59,8 @@ fun HomeScreen(
     currentTrack: Track?,
     isPlaying: Boolean,
     onTrackClick: (Track) -> Unit,
-    onMiniPlayerClick: () -> Unit
+    onMiniPlayerClick: () -> Unit,
+    onSortSelected: (SortOrder) -> Unit,
 ) {
     val tracks = viewModel.tracks.observeAsState()
 
@@ -91,43 +93,10 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Row {
-                            var showSortMenu by remember { mutableStateOf(false) }
+                            // Menu de Tri
+                            SortDropdownMenu(onSortSelected)
 
-                            IconButton(onClick = { showSortMenu = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.Sort,
-                                    contentDescription = "Sort Music",
-                                    tint = Color.White
-                                )
-
-                                DropdownMenu(
-                                    expanded = showSortMenu,
-                                    onDismissRequest = { showSortMenu = false },
-                                    modifier = Modifier.background(SurfaceDark)
-                                ) {
-                                    DropdownMenuItem(
-                                        text = { Text("A to Z", color = Color.White) },
-                                        onClick = {
-                                            //playerViewModel.setSortOrder(SortOrder.TITLE_AZ)
-                                            showSortMenu = false
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Z to A", color = Color.White) },
-                                        onClick = {
-                                            //playerViewModel.setSortOrder(SortOrder.TITLE_ZA)
-                                            showSortMenu = false
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Recently Added", color = Color.White) },
-                                        onClick = {
-                                            //playerViewModel.setSortOrder(SortOrder.DATE_ADDED)
-                                            showSortMenu = false
-                                        }
-                                    )
-                                }
-                            }
+                            //Bouton loupe
                             IconButton(onClick = { isSearchActive = true }) {
                                 Icon(
                                     imageVector = Icons.Default.Search,
@@ -347,6 +316,56 @@ fun MiniPlayer(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                     contentDescription = null,
                     tint = Color.White
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun SortDropdownMenu(onSortSelected: (SortOrder) -> Unit) {
+    var showSortMenu by remember { mutableStateOf(false) }
+
+    Box {
+        IconButton(onClick = { showSortMenu = true }) {
+            Icon(
+                imageVector = Icons.Default.Sort,
+                contentDescription = "Sort Music",
+                tint = Color.White
+            )
+
+            DropdownMenu(
+                expanded = showSortMenu,
+                onDismissRequest = { showSortMenu = false },
+                modifier = Modifier.background(SurfaceDark)
+            ) {
+                DropdownMenuItem(
+                    text = { Text("A to Z", color = Color.White) },
+                    onClick = {
+                        onSortSelected(SortOrder.ARTIST_AZ);
+                        showSortMenu = false
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Z to A", color = Color.White) },
+                    onClick = {
+                        onSortSelected(SortOrder.ARTIST_ZA);
+                        showSortMenu = false
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Newest first", color = Color.White) },
+                    onClick = {
+                        onSortSelected(SortOrder.DATE_NEWEST);
+                        showSortMenu = false
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Oldest first", color = Color.White) },
+                    onClick = {
+                        onSortSelected(SortOrder.DATE_OLDEST);
+                        showSortMenu = false
+                    }
                 )
             }
         }

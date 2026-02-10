@@ -6,8 +6,12 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.provider.MediaStore
 import android.util.Size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.sonicflow.domain.model.Album
@@ -20,6 +24,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+
+enum class SortOrder {
+    ARTIST_AZ,      // Artiste A-Z, puis Titre A-Z
+    ARTIST_ZA,      // Artiste Z-A, puis Titre A-Z
+    DATE_NEWEST,    // Plus récent en premier
+    DATE_OLDEST     // Plus ancien en premier
+}
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: MusicRepository,
@@ -27,7 +39,23 @@ class HomeViewModel @Inject constructor(
 ) : AndroidViewModel(application) { // On hérite de AndroidViewModel
 
     private val _tracks = MutableLiveData<List<Track>>(emptyList())
-    val tracks: LiveData<List<Track>> = _tracks
+    //val tracks: LiveData<List<Track>> = _tracks
+    private val _allTracks = MutableLiveData<List<Track>>(emptyList())
+
+    // État du tri actuel (A-Z par défaut)
+    var currentSortOrder by mutableStateOf(SortOrder.ARTIST_AZ)
+        private set
+
+    // La liste que l'UI affiche
+    val tracks = MediatorLiveData<List<Track>>().apply {
+        addSource(_allTracks) { refreshList() }
+    }
+
+    // Fonction pour changer le tri depuis l'UI
+    fun setSortOrder(order: SortOrder) {
+        currentSortOrder = order
+        refreshList()
+    }
 
     // 1. Définir l'espion (l'observateur)
     private val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
@@ -48,7 +76,7 @@ class HomeViewModel @Inject constructor(
         loadMusic()
     }
 
-    // 3. Pour ettoyer quand on ferme l'écran
+    // 3. Pour nettoyer quand on ferme l'écran
     override fun onCleared() {
         super.onCleared()
         getApplication<Application>().contentResolver.unregisterContentObserver(observer)
@@ -59,7 +87,6 @@ class HomeViewModel @Inject constructor(
             val rawTracks = repository.getAllAudioFiles()
 
             val enrichedTracks = rawTracks.map { track ->
-                // CORRECTION : On passe l'ID et non le PATH
                 val bitmap = getAlbumArt(track.id)
                 track.copy(artwork = bitmap)
             }
@@ -98,4 +125,23 @@ class HomeViewModel @Inject constructor(
         }?.sortedBy { it.name } ?: emptyList()
     }
 
+    private fun refreshList() {
+        val baseList = _tracks.value ?: emptyList()
+
+        tracks.value = when (currentSortOrder) {
+            SortOrder.ARTIST_AZ -> {
+                baseList.sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
+            }
+            SortOrder.ARTIST_ZA -> {
+                // Trie l'artiste en descendant, mais garde les titres de l'artiste en A-Z
+                baseList.sortedWith(compareByDescending<Track> { it.artist.lowercase() }.thenBy { it.title.lowercase() })
+            }
+            SortOrder.DATE_NEWEST -> {
+                baseList.sortedByDescending { it.id } // Supposant que l'ID augmente avec le temps
+            }
+            SortOrder.DATE_OLDEST -> {
+                baseList.sortedBy { it.id } // Du plus ancien (petit ID) au plus récent
+            }
+        }
+    }
 }

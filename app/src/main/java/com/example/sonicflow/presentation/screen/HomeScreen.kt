@@ -3,6 +3,7 @@ package com.example.sonicflow.presentation.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -74,7 +76,9 @@ fun HomeScreen(
         topBar = {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 5.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -86,12 +90,51 @@ fun HomeScreen(
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        IconButton(onClick = { isSearchActive = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = "Ouvrir la recherche",
-                                tint = Color.White
-                            )
+                        Row {
+                            var showSortMenu by remember { mutableStateOf(false) }
+
+                            IconButton(onClick = { showSortMenu = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.Sort,
+                                    contentDescription = "Sort Music",
+                                    tint = Color.White
+                                )
+
+                                DropdownMenu(
+                                    expanded = showSortMenu,
+                                    onDismissRequest = { showSortMenu = false },
+                                    modifier = Modifier.background(SurfaceDark)
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("A to Z", color = Color.White) },
+                                        onClick = {
+                                            //playerViewModel.setSortOrder(SortOrder.TITLE_AZ)
+                                            showSortMenu = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Z to A", color = Color.White) },
+                                        onClick = {
+                                            //playerViewModel.setSortOrder(SortOrder.TITLE_ZA)
+                                            showSortMenu = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Recently Added", color = Color.White) },
+                                        onClick = {
+                                            //playerViewModel.setSortOrder(SortOrder.DATE_ADDED)
+                                            showSortMenu = false
+                                        }
+                                    )
+                                }
+                            }
+                            IconButton(onClick = { isSearchActive = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Ouvrir la recherche",
+                                    tint = Color.White
+                                )
+                            }
                         }
                     } else {
                         // ÉTAT RECHERCHE : Champ de texte + Icône Fermer

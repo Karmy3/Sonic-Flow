@@ -16,11 +16,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.sonicflow.presentation.viewmodel.AuthViewModel
 
 @Composable
-fun SingInScreen(
+fun SignInScreen(
     onAuthSuccess: () -> Unit,
+    onNavigateToSignUp: () -> Unit,
     viewModel: AuthViewModel = hiltViewModel()
 ) {
-    var username by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
     Column(
@@ -40,10 +41,10 @@ fun SingInScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Champ Username
+        // Champ Email
         TextField(
-            value = username,
-            onValueChange = { username = it },
+            value = email,
+            onValueChange = { email = it },
             placeholder = { Text("Username", color = Color.Gray) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -81,9 +82,17 @@ fun SingInScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
 
+        // Champ Email (Le même style que SignUp pour la cohérence)
+        //CustomTextField(value = email, onValueChange = { email = it }, label = "Email")
+
+        //Spacer(modifier = Modifier.height(16.dp))
+
+        // Champ Password
+        //CustomTextField(value = password, onValueChange = { password = it }, label = "Password", isPassword = true)
+
         Button(
             onClick = {
-                viewModel.onSignUpClicked(username, password) {
+                viewModel.onSignInClicked(email,password) {
                     onAuthSuccess()
                 }
             },
@@ -105,12 +114,19 @@ fun SingInScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        OutlinedButton(
+            onClick = {},
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(28.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.Gray)
+        ) {
+            Text("Sign in with Google", color = Color.White)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         TextButton(
-            onClick = {
-                viewModel.onSignInClicked(username, password) {
-                    onAuthSuccess()
-                }
-            }
+            onClick  = onNavigateToSignUp
         ) {
             Text(
                 "No account? Sign Up",

@@ -13,11 +13,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.sonicflow.presentation.screen.AuthScreen
 import com.example.sonicflow.presentation.screen.HomeScreen
 import com.example.sonicflow.presentation.screen.PlayerScreen
+import com.example.sonicflow.presentation.screen.SignInScreen
 import com.example.sonicflow.presentation.screen.SignOutScreen
-import com.example.sonicflow.presentation.screen.SingInScreen
+import com.example.sonicflow.presentation.screen.SignUpScreen
 import com.example.sonicflow.presentation.viewmodel.AuthViewModel
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
@@ -62,14 +62,6 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 // Initialise la connexion au service audio
                 playerViewModel.setupController(context)
-                val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    android.Manifest.permission.READ_MEDIA_AUDIO
-                } else {
-                    android.Manifest.permission.READ_EXTERNAL_STORAGE
-                }
-
-                // Initialise la connexion au service audio
-                playerViewModel.setupController(context)
 
                 // 2. On lance la demande groupée
                 permissionLauncher.launch(permissionsToRequest)
@@ -80,13 +72,18 @@ class MainActivity : ComponentActivity() {
                 startDestination = if (authViewModel.isLoggedIn) "library" else "signIn"
             ) {
 
-                // Écran 1 : Authentification
+                // Écran 1 : Sign In
                 composable("signIn") {
-                    AuthScreen(onAuthSuccess = {
-                        navController.navigate("library") {
-                            popUpTo("signIn") { inclusive = true }
+                    SignInScreen(
+                        onAuthSuccess = {
+                            navController.navigate("library") {
+                                popUpTo("signIn") { inclusive = true }
+                            }
+                        },
+                        onNavigateToSignUp = {
+                            navController.navigate("signUp")
                         }
-                    })
+                    )
                 }
 
                 // Écran 2 : La Bibliothèque
@@ -122,12 +119,15 @@ class MainActivity : ComponentActivity() {
                 }
 
                 //Écran 4 : Connexion
-                composable("singUp") {
-                    SingInScreen(onAuthSuccess = {
-                        navController.navigate("library") {
-                            popUpTo("singUp") { inclusive = true }
+                composable("signUp") {
+                    SignUpScreen(
+                        onAuthSuccess = {
+                            navController.navigate("library") { popUpTo("signUp") { inclusive = true } }
+                        },
+                        onNavigateToSignIn = {
+                            navController.popBackStack()
                         }
-                    })
+                    )
                 }
 
                 //Écran 5 : Déconnexion
@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
                         onConfirm = {
                             authViewModel.logout {
                                 navController.navigate("signIn") {
-                                    popUpTo("home") { inclusive = true }
+                                    popUpTo("library") { inclusive = true }
                                 }
                             }
                         },

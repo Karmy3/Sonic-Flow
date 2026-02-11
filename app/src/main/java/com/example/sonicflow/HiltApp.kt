@@ -12,6 +12,11 @@ class HiltApp : Application(), ImageLoaderFactory {
     @Inject
     lateinit var imageLoader: ImageLoader
 
+    override fun onCreate() {
+        super.onCreate()
+        com.google.firebase.FirebaseApp.initializeApp(this)
+    }
+
     override fun newImageLoader(): ImageLoader {
         return imageLoader
     }

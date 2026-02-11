@@ -7,6 +7,7 @@
 
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -23,6 +24,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // 1. On récupère la clé depuis local.properties
+    val mySecretKey: String = project.findProperty("MY_SECRET_KEY")?.toString() ?: "CLE_MANQUANTE"
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -30,6 +33,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // 2. On injecte la clé pour la version Release
+            buildConfigField("String", "SECRET_KEY", "\"$mySecretKey\"")
+        }
+        debug {
+            // 3. On injecte la clé pour la version Debug
+            buildConfigField("String", "SECRET_KEY", "\"$mySecretKey\"")
         }
     }
     compileOptions {
@@ -41,6 +50,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     ksp {
         arg("dagger.hilt.disableModulesHaveInstallInCheck", "true")
@@ -88,6 +98,10 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.video)
     implementation(libs.androidx.datastore.preferences)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth.ktx)
+    implementation(libs.play.services.auth)
+    implementation(libs.coil.gif)
 }
 configurations.all {
     resolutionStrategy.eachDependency {

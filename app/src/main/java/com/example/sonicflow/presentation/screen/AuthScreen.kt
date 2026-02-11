@@ -83,9 +83,9 @@ fun AuthScreen(
 
         Button(
             onClick = {
-                viewModel.onSignUpClicked(username, password) {
-                    onAuthSuccess()
-                }
+                //viewModel.onSignUpClicked(username, password) {
+                    //onAuthSuccess()
+                //}
             },
             modifier = Modifier
                 .fillMaxWidth()

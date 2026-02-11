@@ -2,36 +2,50 @@ package com.example.sonicflow.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.sonicflow.domain.model.User
 import com.example.sonicflow.domain.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    val isLoggedIn: Boolean = authRepository.isUserLoggedIn()
+    val isLoggedIn: Boolean get() = authRepository.isUserLoggedIn()
 
-    fun onSignUpClicked(user: String, pass: String, onSuccess: () -> Unit) {
+    // 1.Sign Up pour accepter Email et Photo
+    fun onSignUpClicked(
+        email: String,
+        pass: String,
+        username: String,
+        photo: String?,
+        onSuccess: () -> Unit
+    ) {
         viewModelScope.launch {
-            // Appelle le repository pour enregistrer l'utilisateur
-            val success = authRepository.signUp(user, pass)
+            val success = authRepository.signUp(email, pass, username, photo)
             if (success) {
-                onSuccess() // Si l'insertion Room a réussi, on déclenche le passage à l'écran suivant
+                onSuccess()
             }
         }
     }
 
-    fun onSignInClicked(user: String, pass: String, onSuccess: () -> Unit) {
+    // 2. Ajout de la connexion Google
+    fun signInWithGoogle(idToken: String, onSuccess: () -> Unit) {
         viewModelScope.launch {
-            // Appelle le repository pour connecter l'utilisateur
-            val success = authRepository.signIn(user, pass)
+            val result = authRepository.signInWithGoogle(idToken)
+            if (result.isSuccess) {
+                onSuccess()
+            }
+        }
+    }
+
+    // 3. Sign In classique
+    fun onSignInClicked(email: String, pass: String, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            val success = authRepository.signIn(email, pass)
             if (success) {
-                onSuccess() // Si la connexion a réussi, on déclenche le passage à l'écran suivant
+                onSuccess()
             }
         }
     }
@@ -42,5 +56,4 @@ class AuthViewModel @Inject constructor(
             onLoggedOut()
         }
     }
-
 }

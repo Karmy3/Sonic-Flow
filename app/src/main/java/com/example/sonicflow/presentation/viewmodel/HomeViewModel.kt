@@ -117,13 +117,8 @@ class HomeViewModel @Inject constructor(
     fun loadMusic() {
         viewModelScope.launch(Dispatchers.IO) {
             val rawTracks = repository.getAllAudioFiles()
-            val enrichedTracks = rawTracks.map { track ->
-                val bitmap = getAlbumArt(track.id)
-                track.copy(artwork = bitmap)
-            }
-
             withContext(Dispatchers.Main) {
-                _tracks.value = enrichedTracks
+                _tracks.value = rawTracks
             }
         }
     }

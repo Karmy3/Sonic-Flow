@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "880517781114",
+    "project_id": "sonic-flow-2700e",
+    "storage_bucket": "sonic-flow-2700e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880517781114:android:a22bbbc84e211b5a484dc3",
+        "android_client_info": {
+          "package_name": "com.example.sonicflow"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "880517781114-iouk679ucaadaq6lavr7ac4n92rnn96q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.sonicflow",
+            "certificate_hash": "ae9818f5fcdd551159b10a91b4977f239b1ce93d"
+          }
+        },
+        {
+          "client_id": "880517781114-cd8cq7vbq17hcjbstq7htbpda5f64to0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDF-VD6XojCPfVdsx16-ASrZr7ZCx9Kkv0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "880517781114-cd8cq7vbq17hcjbstq7htbpda5f64to0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

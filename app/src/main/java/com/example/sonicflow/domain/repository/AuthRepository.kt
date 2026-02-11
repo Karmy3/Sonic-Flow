@@ -9,4 +9,8 @@ interface AuthRepository {
     fun isUserLoggedIn(): Boolean
     fun logout()
     fun getLoggedInUser(): Flow<User?>
+    suspend fun signUp(email: String, pass: String, username: String, photo: String?): Boolean
+    suspend fun signInWithGoogle(): Boolean
+    suspend fun signUpWithEmail(email: String, pass: String, username: String): Result<Unit>
+    suspend fun signInWithGoogle(idToken: String): Result<Unit>
 }

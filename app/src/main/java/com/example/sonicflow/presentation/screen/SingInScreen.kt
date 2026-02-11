@@ -32,7 +32,7 @@ fun SingInScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Sign Up",
+            text = "Sign In",
             color = Color.White,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold
@@ -97,7 +97,7 @@ fun SingInScreen(
             shape = RoundedCornerShape(28.dp)
         ) {
             Text(
-                "Sign Up",
+                "Sign In",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -113,7 +113,7 @@ fun SingInScreen(
             }
         ) {
             Text(
-                "No account? Sign In",
+                "No account? Sign Up",
                 color = Color.Gray,
                 fontSize = 14.sp
             )

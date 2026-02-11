@@ -108,6 +108,15 @@ fun HomeScreen(
                                     tint = Color.White
                                 )
                             }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            // L'AVATAR
+                            UserAvatar(
+                                userName = viewModel.userName,
+                                profilePictureUri = viewModel.userProfileImage
+                            ) {
+                            }
                         }
                     } else {
                         // ÉTAT RECHERCHE : Champ de texte + Icône Fermer

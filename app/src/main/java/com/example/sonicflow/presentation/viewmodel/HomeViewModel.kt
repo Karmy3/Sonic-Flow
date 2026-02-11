@@ -40,7 +40,6 @@ class HomeViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     application: Application // On injecte l'application pour avoir accès au contentResolver
 ) : AndroidViewModel(application) { // On hérite de AndroidViewModel
-
     private val _tracks = MutableLiveData<List<Track>>(emptyList())
     // État du tri actuel (A-Z par défaut)
     var currentSortOrder by mutableStateOf(SortOrder.ARTIST_AZ)
@@ -52,6 +51,9 @@ class HomeViewModel @Inject constructor(
     val tracks = MediatorLiveData<List<Track>>().apply {
         addSource(_tracks) { refreshList() }
     }
+    var userProfileImage by mutableStateOf<String?>(null)
+    var userName by mutableStateOf("Safa")
+
     private val _playlists = MutableLiveData<List<Playlist>>(
         listOf(
             Playlist(1, "Chill Mix", 12),

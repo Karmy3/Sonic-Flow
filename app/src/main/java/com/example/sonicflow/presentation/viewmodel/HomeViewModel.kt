@@ -22,7 +22,12 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.map
 import com.example.sonicflow.data.UserPreferences
 import com.example.sonicflow.domain.model.Playlist
+import com.example.sonicflow.domain.model.User
+import com.example.sonicflow.domain.repository.AuthRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -38,6 +43,7 @@ enum class SortOrder {
 class HomeViewModel @Inject constructor(
     private val repository: MusicRepository,
     private val userPreferences: UserPreferences,
+    private val authRepository: AuthRepository,
     application: Application // On injecte l'application pour avoir accès au contentResolver
 ) : AndroidViewModel(application) { // On hérite de AndroidViewModel
     private val _tracks = MutableLiveData<List<Track>>(emptyList())
@@ -51,8 +57,6 @@ class HomeViewModel @Inject constructor(
     val tracks = MediatorLiveData<List<Track>>().apply {
         addSource(_tracks) { refreshList() }
     }
-    var userProfileImage by mutableStateOf<String?>(null)
-    var userName by mutableStateOf("Safa")
 
     private val _playlists = MutableLiveData<List<Playlist>>(
         listOf(
@@ -210,4 +214,11 @@ class HomeViewModel @Inject constructor(
     val playlists = MediatorLiveData<List<Playlist>>().apply {
         addSource(_playlists) { refreshList() }
     }
+
+    val currentUser: StateFlow<User?> = authRepository.getLoggedInUser()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
+        )
 }

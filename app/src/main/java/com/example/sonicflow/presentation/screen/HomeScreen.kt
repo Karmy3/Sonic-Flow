@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -64,15 +65,12 @@ fun HomeScreen(
     onSortSelected: (SortOrder) -> Unit,
 ) {
     val tracks = viewModel.tracks.observeAsState(emptyList())
-
     var showMenu by remember { mutableStateOf(false) }
     var selectedTrackForMenu by remember { mutableStateOf<Track?>(null) }
     val sheetState = rememberModalBottomSheetState()
-
     var selectedTab by remember { mutableStateOf("Tracks") }
-
     var isSearchActive by remember { mutableStateOf(false) }
-
+    val user by viewModel.currentUser.collectAsState()
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -113,10 +111,10 @@ fun HomeScreen(
 
                             // L'AVATAR
                             UserAvatar(
-                                userName = viewModel.userName,
-                                profilePictureUri = viewModel.userProfileImage
-                            ) {
-                            }
+                                user = user,
+                                onSettingsClick = { /* ... */ },
+                                onLogoutClick = { /* ... */ }
+                            )
                         }
                     } else {
                         // ÉTAT RECHERCHE : Champ de texte + Icône Fermer

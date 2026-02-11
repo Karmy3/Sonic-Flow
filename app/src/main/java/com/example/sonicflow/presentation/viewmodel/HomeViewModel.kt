@@ -21,6 +21,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import androidx.lifecycle.map
 import com.example.sonicflow.data.UserPreferences
+import com.example.sonicflow.domain.model.Playlist
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -51,6 +52,14 @@ class HomeViewModel @Inject constructor(
     val tracks = MediatorLiveData<List<Track>>().apply {
         addSource(_tracks) { refreshList() }
     }
+    private val _playlists = MutableLiveData<List<Playlist>>(
+        listOf(
+            Playlist(1, "Chill Mix", 12),
+            Playlist(2, "Rock Classics", 45),
+            Playlist(3, "Gym Energy", 28),
+            Playlist(4, "Focus & Study", 10)
+        )
+    )
 
     // 1. Définir l'espion (l'observateur)
     private val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
@@ -155,6 +164,7 @@ class HomeViewModel @Inject constructor(
 
     private fun refreshList() {
         val baseList = _tracks.value ?: emptyList()
+        val query = searchQuery
 
         val filteredList = if (searchQuery.isEmpty()) {
             baseList
@@ -163,6 +173,14 @@ class HomeViewModel @Inject constructor(
                 track.title.contains(searchQuery, ignoreCase = true) ||
                         track.artist.contains(searchQuery, ignoreCase = true)
             }
+        }
+
+        val basePlaylists = _playlists.value ?: emptyList()
+        playlists.value = if (query.isBlank()) {
+            basePlaylists.sortedBy { it.name.lowercase() }
+        } else {
+            basePlaylists.filter { it.name.contains(query, ignoreCase = true) }
+                .sortedBy { it.name.lowercase() }
         }
 
         tracks.value = when (currentSortOrder) {
@@ -185,5 +203,9 @@ class HomeViewModel @Inject constructor(
     fun onSearchQueryChange(newQuery: String) {
         searchQuery = newQuery
         refreshList() // On relance le filtrage/tri immédiatement
+    }
+
+    val playlists = MediatorLiveData<List<Playlist>>().apply {
+        addSource(_playlists) { refreshList() }
     }
 }

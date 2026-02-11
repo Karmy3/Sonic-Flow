@@ -219,9 +219,12 @@ fun HomeScreen(
                 }
 
                 "Playlists" -> {
+                    val filteredPlaylists by viewModel.playlists.observeAsState(emptyList())
+
                     PlaylistsContent(
+                        playlists = filteredPlaylists,
                         onCreateClick = { },
-                        onPlaylistClick = { name -> println("Clic sur $name") }
+                        onPlaylistClick = { playlist -> println("Clic sur ${playlist.name}") }
                     )
                 }
             }

@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.sonicflow.domain.model.Playlist
 
 // Couleurs
 val PlaylistSurface = Color(0xFF1C1B21)
@@ -26,12 +27,10 @@ val PlaylistAccent = Color(0xFF9D84FF)
 
 @Composable
 fun PlaylistsContent(
+    playlists: List<Playlist>,
     onCreateClick: () -> Unit,
-    onPlaylistClick: (String) -> Unit
+    onPlaylistClick: (Playlist) -> Unit
 ) {
-    // 1. Déclaration de la liste (Mock Data)
-    val mockPlaylists = listOf("Favoris", "Sport Mix", "Chill 2026", "Soirée")
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -44,10 +43,10 @@ fun PlaylistsContent(
 
         // 2. Section Liste des playlists
         // On précise explicitement le type pour éviter l'erreur "Argument type mismatch"
-        items(items = mockPlaylists) { playlistName ->
+        items(items = playlists) { playlist ->
             PlaylistItemView(
-                name = playlistName,
-                onClick = { onPlaylistClick(playlistName) }
+                playlist = playlist, // On passe l'objet complet
+                onClick = { onPlaylistClick(playlist) }
             )
         }
     }
@@ -83,7 +82,9 @@ fun NewPlaylistButton(onClick: () -> Unit) {
 }
 
 @Composable
-fun PlaylistItemView(name: String, onClick: () -> Unit) {
+fun PlaylistItemView(
+    playlist: Playlist, onClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -109,13 +110,13 @@ fun PlaylistItemView(name: String, onClick: () -> Unit) {
 
         Column {
             Text(
-                text = name, // C'est ici que l'erreur "None of the following candidates" arrivait
+                text = playlist.name,
                 color = Color.White,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "0 tracks",
+                text = "${playlist.trackCount} tracks",
                 color = Color.Gray,
                 fontSize = 13.sp
             )

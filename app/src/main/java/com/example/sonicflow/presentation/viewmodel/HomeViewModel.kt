@@ -130,15 +130,27 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    val albums = tracks.map { allTracks ->
-        allTracks?.groupBy { it.album }?.map { (albumName, trackList) ->
-            Album(
-                name = albumName,
-                artist = trackList.firstOrNull()?.artist ?: "Unknown Artist",
-                trackCount = trackList.size,
-                tracks = trackList
-            )
-        }?.sortedBy { it.name } ?: emptyList()
+    val albums: LiveData<List<Album>> = tracks.map { filteredTracks ->
+        val albumList = filteredTracks.groupBy { it.album }
+            .map { (albumName, trackList) ->
+                Album(
+                    name = albumName,
+                    artist = trackList.firstOrNull()?.artist ?: "Unknown Artist",
+                    trackCount = trackList.size,
+                    tracks = trackList
+                )
+            }
+
+        when (currentSortOrder) {
+            SortOrder.ARTIST_AZ -> albumList.sortedBy { it.artist.lowercase() }
+            SortOrder.ARTIST_ZA -> albumList.sortedByDescending { it.artist.lowercase() }
+            SortOrder.DATE_NEWEST -> albumList.sortedByDescending { album ->
+                album.tracks.firstOrNull()?.id ?: 0L
+            }
+            SortOrder.DATE_OLDEST -> albumList.sortedBy { album ->
+                album.tracks.firstOrNull()?.id ?: 0L
+            }
+        }
     }
 
     private fun refreshList() {

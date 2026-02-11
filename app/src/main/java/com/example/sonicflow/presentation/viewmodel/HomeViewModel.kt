@@ -20,6 +20,7 @@ import com.example.sonicflow.domain.repository.MusicRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import androidx.lifecycle.map
+import com.example.sonicflow.data.UserPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -35,26 +36,18 @@ enum class SortOrder {
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: MusicRepository,
+    private val userPreferences: UserPreferences,
     application: Application // On injecte l'application pour avoir accès au contentResolver
 ) : AndroidViewModel(application) { // On hérite de AndroidViewModel
 
     private val _tracks = MutableLiveData<List<Track>>(emptyList())
-    //val tracks: LiveData<List<Track>> = _tracks
-    private val _allTracks = MutableLiveData<List<Track>>(emptyList())
-
     // État du tri actuel (A-Z par défaut)
     var currentSortOrder by mutableStateOf(SortOrder.ARTIST_AZ)
         private set
 
     // La liste que l'UI affiche
     val tracks = MediatorLiveData<List<Track>>().apply {
-        addSource(_allTracks) { refreshList() }
-    }
-
-    // Fonction pour changer le tri depuis l'UI
-    fun setSortOrder(order: SortOrder) {
-        currentSortOrder = order
-        refreshList()
+        addSource(_tracks) { refreshList() }
     }
 
     // 1. Définir l'espion (l'observateur)
@@ -66,14 +59,26 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    //2.
     init {
-        // 2. Pour enregistrer l'espion au démarrage
+        // Enregistrer l'observateur de MediaStore
         application.contentResolver.registerContentObserver(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             true,
             observer
         )
-        loadMusic()
+
+        // Charger la préférence de tri sauvegardée
+        viewModelScope.launch {
+            userPreferences.sortOrder.collect { savedOrder ->
+                currentSortOrder = savedOrder
+                if (_tracks.value?.isEmpty() == true) {
+                    loadMusic()
+                } else {
+                    refreshList()
+                }
+            }
+        }
     }
 
     // 3. Pour nettoyer quand on ferme l'écran
@@ -82,10 +87,19 @@ class HomeViewModel @Inject constructor(
         getApplication<Application>().contentResolver.unregisterContentObserver(observer)
     }
 
+    // Fonction pour changer le tri depuis l'UI
+    fun setSortOrder(order: SortOrder) {
+        currentSortOrder = order
+        refreshList()
+
+        viewModelScope.launch {
+            userPreferences.saveSortOrder(order)
+        }
+    }
+
     fun loadMusic() {
         viewModelScope.launch(Dispatchers.IO) {
             val rawTracks = repository.getAllAudioFiles()
-
             val enrichedTracks = rawTracks.map { track ->
                 val bitmap = getAlbumArt(track.id)
                 track.copy(artwork = bitmap)
@@ -117,7 +131,7 @@ class HomeViewModel @Inject constructor(
     val albums = tracks.map { allTracks ->
         allTracks?.groupBy { it.album }?.map { (albumName, trackList) ->
             Album(
-                name = albumName ?: "Unknown Album",
+                name = albumName,
                 artist = trackList.firstOrNull()?.artist ?: "Unknown Artist",
                 trackCount = trackList.size,
                 tracks = trackList

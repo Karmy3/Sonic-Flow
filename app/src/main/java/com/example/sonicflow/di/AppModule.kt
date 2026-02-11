@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import coil.ImageLoader
 import coil.fetch.MediaDataSourceFetcher
+import com.example.sonicflow.data.UserPreferences
 import com.example.sonicflow.data.dataSources.local.room.dao.UserDao
 import com.example.sonicflow.data.dataSources.local.room.db.SonicFlowDatabase
 import com.example.sonicflow.data.repository.AuthRepositoryImpl
@@ -61,6 +62,15 @@ object AppModule {
             }
             .crossfade(true)
             .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserPreferences(
+        @ApplicationContext context: Context
+
+    ): UserPreferences {
+        return UserPreferences(context)
     }
 }
 

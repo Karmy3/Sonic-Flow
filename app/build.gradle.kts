@@ -87,6 +87,7 @@ dependencies {
     implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.coil.compose)
     implementation(libs.coil.video)
+    implementation(libs.androidx.datastore.preferences)
 }
 configurations.all {
     resolutionStrategy.eachDependency {

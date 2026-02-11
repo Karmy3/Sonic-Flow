@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -62,7 +63,7 @@ fun HomeScreen(
     onMiniPlayerClick: () -> Unit,
     onSortSelected: (SortOrder) -> Unit,
 ) {
-    val tracks = viewModel.tracks.observeAsState()
+    val tracks = viewModel.tracks.observeAsState(emptyList())
 
     var showMenu by remember { mutableStateOf(false) }
     var selectedTrackForMenu by remember { mutableStateOf<Track?>(null) }
@@ -71,7 +72,7 @@ fun HomeScreen(
     var selectedTab by remember { mutableStateOf("Tracks") }
 
     var isSearchActive by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
+
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -94,7 +95,10 @@ fun HomeScreen(
                         )
                         Row {
                             // Menu de Tri
-                            SortDropdownMenu(onSortSelected)
+                            SortDropdownMenu(
+                                currentSortOrder = viewModel.currentSortOrder,
+                                onSortSelected = onSortSelected
+                            )
 
                             //Bouton loupe
                             IconButton(onClick = { isSearchActive = true }) {
@@ -108,8 +112,8 @@ fun HomeScreen(
                     } else {
                         // ÉTAT RECHERCHE : Champ de texte + Icône Fermer
                         TextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
+                            value = viewModel.searchQuery,
+                            onValueChange = { viewModel.onSearchQueryChange(it) },
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = { Text("Search ...", color = Color.Gray) },
                             colors = TextFieldDefaults.colors(
@@ -128,7 +132,7 @@ fun HomeScreen(
                             trailingIcon = {
                                 IconButton(onClick = {
                                     isSearchActive = false
-                                    searchQuery = ""
+                                    viewModel.onSearchQueryChange("")
                                 }) {
                                     Icon(Icons.Default.Close, contentDescription = "Fermer", tint = Color.White)
                                 }
@@ -323,8 +327,18 @@ fun MiniPlayer(
 }
 
 @Composable
-fun SortDropdownMenu(onSortSelected: (SortOrder) -> Unit) {
+fun SortDropdownMenu(
+    currentSortOrder: SortOrder,
+    onSortSelected: (SortOrder) -> Unit
+) {
     var showSortMenu by remember { mutableStateOf(false) }
+
+    val options = listOf(
+        SortOrder.ARTIST_AZ to "A to Z",
+        SortOrder.ARTIST_ZA to "Z to A",
+        SortOrder.DATE_NEWEST to "Newest first",
+        SortOrder.DATE_OLDEST to "Oldest first"
+    )
 
     Box {
         IconButton(onClick = { showSortMenu = true }) {
@@ -339,34 +353,27 @@ fun SortDropdownMenu(onSortSelected: (SortOrder) -> Unit) {
                 onDismissRequest = { showSortMenu = false },
                 modifier = Modifier.background(SurfaceDark)
             ) {
-                DropdownMenuItem(
-                    text = { Text("A to Z", color = Color.White) },
-                    onClick = {
-                        onSortSelected(SortOrder.ARTIST_AZ);
-                        showSortMenu = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text("Z to A", color = Color.White) },
-                    onClick = {
-                        onSortSelected(SortOrder.ARTIST_ZA);
-                        showSortMenu = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text("Newest first", color = Color.White) },
-                    onClick = {
-                        onSortSelected(SortOrder.DATE_NEWEST);
-                        showSortMenu = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text("Oldest first", color = Color.White) },
-                    onClick = {
-                        onSortSelected(SortOrder.DATE_OLDEST);
-                        showSortMenu = false
-                    }
-                )
+                options.forEach { (order, label) ->
+                    DropdownMenuItem(
+                        text = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, color = Color.White, modifier = Modifier.weight(1f))
+                                if (currentSortOrder == order) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = PurpleMain,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        },
+                        onClick = {
+                            onSortSelected(order)
+                            showSortMenu = false
+                        }
+                    )
+                }
             }
         }
     }

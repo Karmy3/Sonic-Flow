@@ -56,8 +56,6 @@ object AppModule {
     ): ImageLoader {
         return ImageLoader.Builder(context)
             .components {
-                // Remplace MediaDataSourceFetcher par VideoFrameDecoder
-                // C'est lui qui sait extraire les images des fichiers audio/vidéo
                 add(coil.decode.VideoFrameDecoder.Factory())
             }
             .crossfade(true)

@@ -44,6 +44,8 @@ class HomeViewModel @Inject constructor(
     // État du tri actuel (A-Z par défaut)
     var currentSortOrder by mutableStateOf(SortOrder.ARTIST_AZ)
         private set
+    var searchQuery by mutableStateOf("")
+        private set
 
     // La liste que l'UI affiche
     val tracks = MediatorLiveData<List<Track>>().apply {
@@ -142,20 +144,34 @@ class HomeViewModel @Inject constructor(
     private fun refreshList() {
         val baseList = _tracks.value ?: emptyList()
 
+        val filteredList = if (searchQuery.isEmpty()) {
+            baseList
+        } else {
+            baseList.filter { track ->
+                track.title.contains(searchQuery, ignoreCase = true) ||
+                        track.artist.contains(searchQuery, ignoreCase = true)
+            }
+        }
+
         tracks.value = when (currentSortOrder) {
             SortOrder.ARTIST_AZ -> {
-                baseList.sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
+                filteredList.sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
             }
             SortOrder.ARTIST_ZA -> {
                 // Trie l'artiste en descendant, mais garde les titres de l'artiste en A-Z
-                baseList.sortedWith(compareByDescending<Track> { it.artist.lowercase() }.thenBy { it.title.lowercase() })
+                filteredList.sortedWith(compareByDescending<Track> { it.artist.lowercase() }.thenBy { it.title.lowercase() })
             }
             SortOrder.DATE_NEWEST -> {
-                baseList.sortedByDescending { it.id } // Supposant que l'ID augmente avec le temps
+                filteredList.sortedByDescending { it.id } // Supposant que l'ID augmente avec le temps
             }
             SortOrder.DATE_OLDEST -> {
-                baseList.sortedBy { it.id } // Du plus ancien (petit ID) au plus récent
+                filteredList.sortedBy { it.id } // Du plus ancien (petit ID) au plus récent
             }
         }
+    }
+
+    fun onSearchQueryChange(newQuery: String) {
+        searchQuery = newQuery
+        refreshList() // On relance le filtrage/tri immédiatement
     }
 }

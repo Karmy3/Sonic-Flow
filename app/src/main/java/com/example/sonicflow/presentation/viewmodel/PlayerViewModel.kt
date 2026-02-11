@@ -48,7 +48,6 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
                     isPlaying = playing
                 }
 
-                // C'EST CETTE FONCTION QUI RÈGLE TON PROBLÈME DE NEXT/PREV
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     updateMetadata(controller.mediaMetadata, mediaItem)
                 }

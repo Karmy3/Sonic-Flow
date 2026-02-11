@@ -71,6 +71,8 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
             currentTitle = trackExistante.title
             currentArtist = trackExistante.artist
         } else {
+            val albumIdFromMetadata = mediaItem?.mediaMetadata?.extras?.getLong("ALBUM_ID") ?: 0L
+
             currentTitle = metadata.title?.toString() ?: "Inconnu"
             currentArtist = metadata.artist?.toString() ?: "Artiste inconnu"
 
@@ -78,10 +80,10 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
                 id = idLong,
                 title = currentTitle,
                 artist = currentArtist,
+                albumId = albumIdFromMetadata,
                 path = "",
                 duration = 0L,
-                album = metadata.albumTitle?.toString() ?: "Album inconnu",
-                artwork = null // Ici on n'a pas le choix
+                album = metadata.albumTitle?.toString() ?: "Album inconnu"
             )
         }
     }
@@ -93,6 +95,9 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
 
         // 1. Convertir toute la liste de musique en MediaItems
         val mediaItems = allTracks.map { t ->
+            val extras = android.os.Bundle().apply {
+                putLong("ALBUM_ID", t.albumId)
+            }
             MediaItem.Builder()
                 .setMediaId(t.id.toString())
                 .setUri(t.path)
@@ -100,6 +105,7 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
                     MediaMetadata.Builder()
                         .setTitle(t.title)
                         .setArtist(t.artist)
+                        .setExtras(extras)
                         .build()
                 )
                 .build()
@@ -132,6 +138,9 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
     }
     fun addToQueue(track: Track) {
         val controller = mediaController ?: return
+        val extras = android.os.Bundle().apply {
+            putLong("ALBUM_ID", track.albumId)
+        }
 
         val mediaItem = MediaItem.Builder()
             .setMediaId(track.id.toString())
@@ -140,6 +149,7 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
                 MediaMetadata.Builder()
                     .setTitle(track.title)
                     .setArtist(track.artist)
+                    .setExtras(extras)
                     .build()
             )
             .build()

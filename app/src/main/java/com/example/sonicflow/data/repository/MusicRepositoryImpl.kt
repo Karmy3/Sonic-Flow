@@ -17,6 +17,7 @@ class MusicRepositoryImpl @Inject constructor(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM_ID,
             MediaStore.Audio.Media.DATA,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.ALBUM
@@ -31,6 +32,7 @@ class MusicRepositoryImpl @Inject constructor(
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+            val albumId = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
             val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
             val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
@@ -49,6 +51,7 @@ class MusicRepositoryImpl @Inject constructor(
                     id = id,
                     title = cursor.getString(titleCol),
                     artist = cursor.getString(artistCol),
+                    albumId = cursor.getLong(albumId),
                     path = contentUri, // On stocke l'URI ici dans ton modèle
                     duration = cursor.getLong(durationCol),
                     album = cursor.getString(albumCol) ?: "Unknown Album"

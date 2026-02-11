@@ -1,5 +1,6 @@
 package com.example.sonicflow.presentation.screen
 
+import android.content.ContentUris
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -36,8 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.core.net.toUri
 import android.media.MediaMetadataRetriever
 import android.graphics.BitmapFactory
+import android.os.Build
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
+import androidx.compose.ui.platform.LocalContext
+import coil.request.ImageRequest
 
 @Composable
 fun TrackItem(
@@ -92,25 +96,55 @@ fun TrackItem(
 
 @Composable
 fun TrackImage(track: Track, modifier: Modifier = Modifier) {
-    if (track.artwork != null) {
-        Image(
-            bitmap = track.artwork.asImageBitmap(),
-            contentDescription = "Pochette",
-            modifier = modifier,
-            contentScale = ContentScale.Crop
+    val context = LocalContext.current
+
+    val albumArtUri = remember(track.albumId) {
+        ContentUris.withAppendedId(
+            Uri.parse("content://media/external/audio/albumart"),
+            track.albumId
         )
-    } else {
-        // Icône par défaut si pas d'image
-        Box(
-            modifier = modifier.background(SurfaceDark),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.MusicNote,
-                contentDescription = null,
-                tint = PurpleMain.copy(alpha = 0.6f),
-                modifier = Modifier.size(30.dp)
-            )
+    }
+
+    // ON CRÉE UN LOADER CAPABLE D'EXTRAIRE L'ALBUM ART
+    val audioImageLoader = remember {
+        coil.ImageLoader.Builder(context)
+            .memoryCachePolicy(coil.request.CachePolicy.ENABLED) // Force le cache RAM
+            .diskCachePolicy(coil.request.CachePolicy.ENABLED)   // Force le cache disque
+            .components {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    add(coil.decode.ImageDecoderDecoder.Factory())
+                }
+            }
+            .build()
+    }
+
+    SubcomposeAsyncImage(
+        model = ImageRequest.Builder(context)
+            .data(albumArtUri)
+            .size(150, 150)
+            .crossfade(true)
+            .build(),
+        imageLoader = audioImageLoader,
+        contentDescription = "Pochette",
+        modifier = modifier,
+        contentScale = ContentScale.Crop
+    ) {
+        val state = painter.state
+        if (state is AsyncImagePainter.State.Success) {
+            SubcomposeAsyncImageContent()
+        } else {
+            // Ton icône par défaut si aucune image n'est trouvée dans le MP3
+            Box(
+                modifier = Modifier.fillMaxSize().background(SurfaceDark),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.MusicNote,
+                    contentDescription = null,
+                    tint = PurpleMain.copy(alpha = 0.6f),
+                    modifier = Modifier.size(30.dp)
+                )
+            }
         }
     }
 }

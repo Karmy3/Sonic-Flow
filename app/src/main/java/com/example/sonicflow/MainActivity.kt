@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.sonicflow.presentation.screen.AuthScreen
 import com.example.sonicflow.presentation.screen.HomeScreen
 import com.example.sonicflow.presentation.screen.PlayerScreen
+import com.example.sonicflow.presentation.screen.SignOutScreen
 import com.example.sonicflow.presentation.screen.SingInScreen
 import com.example.sonicflow.presentation.viewmodel.AuthViewModel
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
@@ -76,14 +77,14 @@ class MainActivity : ComponentActivity() {
 
             NavHost(
                 navController = navController,
-                startDestination = if (authViewModel.isLoggedIn) "library" else "auth"
+                startDestination = if (authViewModel.isLoggedIn) "library" else "signIn"
             ) {
 
                 // Écran 1 : Authentification
-                composable("auth") {
+                composable("signIn") {
                     AuthScreen(onAuthSuccess = {
                         navController.navigate("library") {
-                            popUpTo("auth") { inclusive = true }
+                            popUpTo("signIn") { inclusive = true }
                         }
                     })
                 }
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
                 // Écran 2 : La Bibliothèque
                 composable("library") {
                     HomeScreen(
+                        navController=navController,
                         viewModel = viewModel,
                         playerViewModel = playerViewModel,
                         currentTrack = currentTrack,
@@ -120,15 +122,27 @@ class MainActivity : ComponentActivity() {
                 }
 
                 //Écran 4 : Connexion
-                composable("singIn") {
+                composable("singUp") {
                     SingInScreen(onAuthSuccess = {
                         navController.navigate("library") {
-                            popUpTo("singIn") { inclusive = true }
+                            popUpTo("singUp") { inclusive = true }
                         }
                     })
                 }
 
                 //Écran 5 : Déconnexion
+                composable("sign_out_confirm") {
+                    SignOutScreen(
+                        onConfirm = {
+                            authViewModel.logout {
+                                navController.navigate("signIn") {
+                                    popUpTo("home") { inclusive = true }
+                                }
+                            }
+                        },
+                        onCancel = { navController.popBackStack() }
+                    )
+                }
             }
         }
     }

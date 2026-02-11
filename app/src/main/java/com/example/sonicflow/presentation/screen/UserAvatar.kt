@@ -107,8 +107,8 @@ fun UserAvatar(
 
             // Option Déconnexion
             DropdownMenuItem(
-                text = { Text("Déconnexion", color = Color.Red) },
-                leadingIcon = { Icon(Icons.Default.ExitToApp, contentDescription = null, tint = Color.Red) },
+                text = { Text("Déconnexion", color = PurpleMain) },
+                leadingIcon = { Icon(Icons.Default.ExitToApp, contentDescription = null, tint = PurpleMain) },
                 onClick = {
                     isMenuExpanded = false
                     onLogoutClick()

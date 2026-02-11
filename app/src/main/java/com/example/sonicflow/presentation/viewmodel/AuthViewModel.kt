@@ -35,4 +35,12 @@ class AuthViewModel @Inject constructor(
             }
         }
     }
+
+    fun logout(onLoggedOut: () -> Unit) {
+        viewModelScope.launch {
+            authRepository.logout()
+            onLoggedOut()
+        }
+    }
+
 }

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
@@ -56,6 +57,7 @@ val PurpleMain = Color(0xFF9D84FF)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    navController: NavHostController,
     viewModel: HomeViewModel,
     playerViewModel: PlayerViewModel,
     currentTrack: Track?,
@@ -113,7 +115,9 @@ fun HomeScreen(
                             UserAvatar(
                                 user = user,
                                 onSettingsClick = { /* ... */ },
-                                onLogoutClick = { /* ... */ }
+                                onLogoutClick = {
+                                    navController.navigate("sign_out_confirm")
+                                }
                             )
                         }
                     } else {

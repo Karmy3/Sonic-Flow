@@ -15,4 +15,8 @@ interface PlaylistRepository {
     suspend fun addTrackToPlaylist(track : Track, playlistId: Long)
     fun getTracksForPlaylist(playlistId: Long): Flow<List<Track>>
     suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long)
+
+    suspend fun renamePlaylist(playlistId: Long, newName: String)
+
+    suspend fun deletePlaylist(playlistId: Long)
 }

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -89,6 +90,7 @@ class PlaylistViewModel @Inject constructor(
         }
     }
 
+
     fun playTrack(track: Track) {
         val currentlyPlaying = currentTrack.value
 
@@ -117,6 +119,21 @@ class PlaylistViewModel @Inject constructor(
                 println("DEBUG: Track ${track.id} removed from playlist $playlistId")
             } catch (e: Exception) {
                 println("DEBUG: Error while removing: ${e.message}")
+            }
+        }
+    }
+
+    fun renamePlaylist(playlistId: Long, newName: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.renamePlaylist(playlistId, newName)
+        }
+    }
+
+    fun deletePlaylist(playlistId: Long, onSuccess: () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.deletePlaylist(playlistId)
+            withContext(Dispatchers.Main) {
+                onSuccess()
             }
         }
     }

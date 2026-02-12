@@ -60,6 +60,9 @@ fun PlaylistDetailScreen(
     val isPlaying by playlistViewModel.isPlaying.collectAsState()
     val currentPlaylistTracks by playlistViewModel.playlistTracks.collectAsState()
     val playingTrack by playlistViewModel.currentTrack.collectAsState()
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var newName by remember { mutableStateOf("") }
     var trackToDelete by remember { mutableStateOf<Track?>(null) }
 
     if (trackToDelete != null) {
@@ -83,6 +86,81 @@ fun PlaylistDetailScreen(
                     Text("Cancel", color = Color.White)
                 }
             }
+        )
+    }
+
+    if (showRenameDialog) {
+        AlertDialog(
+            onDismissRequest = { showRenameDialog = false },
+            containerColor = SurfaceDark,
+            title = {
+                Text(
+                    "Rename Playlist",
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        "Enter a new name for your playlist",
+                        color = Color.Gray,
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = newName,
+                        onValueChange = { newName = it },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = PurpleMain,
+                            unfocusedBorderColor = Color.Gray,
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White
+                        )
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (newName.isNotBlank()) {
+                            playlistViewModel.renamePlaylist(playlistId, newName)
+                            showRenameDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PurpleMain)
+                ) {
+                    Text("Save", color = Color.White)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRenameDialog = false }) {
+                    Text("Cancel", color = Color.White)
+                }
+            }
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text("Delete Playlist", color = Color.White) },
+            text = { Text("Are you sure you want to delete this playlist? This action cannot be undone.", color = Color.Gray) },
+            confirmButton = {
+                TextButton(onClick = {
+                    playlistViewModel.deletePlaylist(playlistId) {
+                        navController.popBackStack()
+                    }
+                    showDeleteConfirm = false
+                }) { Text("Delete", color = Color.Red) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel", color = Color.White) }
+            },
+            containerColor = SurfaceDark
         )
     }
 
@@ -118,6 +196,7 @@ fun PlaylistDetailScreen(
                             text = { Text("Rename", color = Color.White) },
                             onClick = {
                                 showMenu = false
+                                showRenameDialog = true
                             }
                         )
                         DropdownMenuItem(
@@ -125,7 +204,7 @@ fun PlaylistDetailScreen(
                             leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = PurpleMain) },
                             onClick = {
                                 showMenu = false
-                                /* viewModel.deletePlaylist(playlistId) */
+                                showDeleteConfirm = true
                             }
                         )
                     }

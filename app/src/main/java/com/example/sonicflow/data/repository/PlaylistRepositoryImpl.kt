@@ -53,4 +53,14 @@ class PlaylistRepositoryImpl @Inject constructor(
         )
         playlistDao.removeTrackFromPlaylist(crossRef)
     }
+
+    override suspend fun renamePlaylist(playlistId: Long, newName: String) {
+        val playlist = playlistDao.getPlaylistById(playlistId)
+        playlistDao.updatePlaylist(playlist.copy(playlistName = newName))
+    }
+
+    override suspend fun deletePlaylist(playlistId: Long) {
+        val playlist = playlistDao.getPlaylistById(playlistId)
+        playlistDao.deletePlaylist(playlist)
+    }
 }

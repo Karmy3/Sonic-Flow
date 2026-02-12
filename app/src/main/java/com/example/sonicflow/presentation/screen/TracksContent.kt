@@ -133,7 +133,6 @@ fun TrackImage(track: Track, modifier: Modifier = Modifier) {
         if (state is AsyncImagePainter.State.Success) {
             SubcomposeAsyncImageContent()
         } else {
-            // Ton icône par défaut si aucune image n'est trouvée dans le MP3
             Box(
                 modifier = Modifier.fillMaxSize().background(SurfaceDark),
                 contentAlignment = Alignment.Center

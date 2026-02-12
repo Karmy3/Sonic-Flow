@@ -22,6 +22,8 @@ import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
 import com.example.sonicflow.presentation.viewmodel.PlaylistViewModel
 import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.platform.LocalContext
 @Composable
 fun AddTracksScreen(
@@ -36,6 +38,8 @@ fun AddTracksScreen(
     val tracks by homeViewModel.tracks.observeAsState(emptyList())
     val currentPlaylistTracks by playlistViewModel.playlistTracks.collectAsState()
     val context = LocalContext.current
+    val isPlaying by playlistViewModel.isPlaying.collectAsState()
+    val playingTrack by playlistViewModel.currentTrack.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().background(BackgroundDark)) {
         Row(
@@ -67,7 +71,6 @@ fun AddTracksScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Contenu défilant
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             item {
                 Text("Titres likés", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.padding(16.dp))
@@ -75,15 +78,21 @@ fun AddTracksScreen(
 
             items(tracks) { track ->
                 val isActuallyInPlaylist = currentPlaylistTracks.any { it.id == track.id }
+                val isThisSpecificTrackPlaying = isPlaying && track.id == playingTrack?.id
 
                 TrackSelectionRow(
                     track = track,
                     isAdded = isActuallyInPlaylist,
+                    isPlaying = isThisSpecificTrackPlaying,
+                    onPlayClick = {
+                        playlistViewModel.playTrack(track)
+                    },
                     onAddClick = {
                         playlistViewModel.addTrackToPlaylist(track, playlistId)
                         Toast.makeText(context, "${track.title} Added", Toast.LENGTH_SHORT).show()
                     }
                 )
+
             }
         }
     }
@@ -91,6 +100,8 @@ fun AddTracksScreen(
 
 @Composable
 fun TrackSelectionRow(
+    isPlaying: Boolean,
+    onPlayClick: () -> Unit,
     track: Track, isAdded: Boolean,onAddClick: () -> Unit) {
 
     Row(
@@ -100,6 +111,24 @@ fun TrackSelectionRow(
         // Image Album (ou icône)
         Box(modifier = Modifier.size(50.dp).clip(RoundedCornerShape(4.dp)).background(SurfaceDark)) {
             TrackImage(track = track, modifier = Modifier.fillMaxSize())
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .align(Alignment.Center)
+                    .clip(CircleShape)
+                    .background(Color.Transparent)
+                    .clickable {
+                        onPlayClick()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(12.dp))

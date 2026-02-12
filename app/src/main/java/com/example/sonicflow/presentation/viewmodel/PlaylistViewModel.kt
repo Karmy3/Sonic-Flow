@@ -2,7 +2,7 @@ package com.example.sonicflow.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.sonicflow.data.dataSources.local.room.dao.UserDao
+import com.example.sonicflow.data.MusicControllerHandler
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.domain.repository.AuthRepository
 import com.example.sonicflow.domain.repository.PlaylistRepository
@@ -21,6 +21,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PlaylistViewModel @Inject constructor(
+    private val musicHandler: MusicControllerHandler,
     private val repository: PlaylistRepository,
     private val userRepository: AuthRepository
 ) : ViewModel() {
@@ -29,8 +30,8 @@ class PlaylistViewModel @Inject constructor(
     private val _playlistTracks = MutableStateFlow<List<Track>>(emptyList())
     val playlistTracks = _playlistTracks.asStateFlow()
     private var loadJob: kotlinx.coroutines.Job? = null
-
-    // 1. On observe l'utilisateur connecté
+    val isPlaying = musicHandler.isPlaying
+    val currentTrack = musicHandler.currentTrack
     val currentUser = userRepository.getLoggedInUser()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -85,6 +86,26 @@ class PlaylistViewModel @Inject constructor(
             repository.getTracksForPlaylist(playlistId).collect { tracks ->
                 _playlistTracks.value = tracks
             }
+        }
+    }
+
+    fun playTrack(track: Track) {
+        val currentlyPlaying = currentTrack.value
+
+        if (currentlyPlaying?.id == track.id && isPlaying.value) {
+            musicHandler.pause()
+        } else {
+            musicHandler.playTrack(track)
+        }
+    }
+
+    fun togglePlaylistPlay(tracks: List<Track>) {
+        if (tracks.isEmpty()) return
+
+        if (isPlaying.value) {
+            musicHandler.pause()
+        } else {
+            musicHandler.playTrack(tracks.first())
         }
     }
 

@@ -2,21 +2,27 @@ package com.example.sonicflow.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.sonicflow.data.dataSources.local.room.dao.UserDao
 import com.example.sonicflow.domain.model.Track
+import com.example.sonicflow.domain.repository.AuthRepository
 import com.example.sonicflow.domain.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class PlaylistViewModel @Inject constructor(
-    private val repository: PlaylistRepository
+    private val repository: PlaylistRepository,
+    private val userRepository: AuthRepository
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -24,11 +30,24 @@ class PlaylistViewModel @Inject constructor(
     val playlistTracks = _playlistTracks.asStateFlow()
     private var loadJob: kotlinx.coroutines.Job? = null
 
-    // On combine la recherche et les données de Room
-    val allPlaylists = _searchQuery
-        .combine(repository.getPlaylists()) { query, list ->
-            if (query.isBlank()) list.sortedBy { it.name.lowercase() }
-            else list.filter { it.name.contains(query, ignoreCase = true) }
+    // 1. On observe l'utilisateur connecté
+    val currentUser = userRepository.getLoggedInUser()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val allPlaylists = currentUser
+        .flatMapLatest { user ->
+            if (user != null) {
+                repository.getPlaylists(user.id.toLong())
+            } else {
+                flowOf(emptyList())
+            }
+        }
+        .combine(_searchQuery) { playlists, query ->
+            if (query.isBlank()) {
+                playlists.sortedBy { it.name.lowercase() }
+            } else {
+                playlists.filter { it.name.contains(query, ignoreCase = true) }
+            }
         }
         .stateIn(
             scope = viewModelScope,
@@ -41,8 +60,9 @@ class PlaylistViewModel @Inject constructor(
     }
 
     fun createPlaylist(name: String, onCreated: (Long) -> Unit) {
+        val user = currentUser.value ?: return
         viewModelScope.launch {
-            val newId = repository.createPlaylist(name) // On récupère l'ID
+            val newId = repository.createPlaylist(name,user.id.toLong()) // On récupère l'ID
             onCreated(newId)
         }
     }

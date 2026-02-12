@@ -1,6 +1,7 @@
 package com.example.sonicflow.data.repository
 
 import com.example.sonicflow.data.dataSources.local.room.dao.PlaylistDao
+import com.example.sonicflow.data.dataSources.local.room.dao.UserDao
 import com.example.sonicflow.data.dataSources.local.room.entities.PlaylistEntity
 import com.example.sonicflow.data.dataSources.local.room.entities.PlaylistTrackCrossRef
 import com.example.sonicflow.data.mapper.toDomain
@@ -18,15 +19,15 @@ class PlaylistRepositoryImpl @Inject constructor(
     private val playlistDao: PlaylistDao
 ) : PlaylistRepository {
     // 1.
-    override fun getPlaylists(): Flow<List<Playlist>> {
-        return playlistDao.getAllPlaylistsWithTracks().map { list ->
+    override fun getPlaylists(userId: Long): Flow<List<Playlist>> {
+        return playlistDao.getPlaylistsForUser(userId).map { list ->
             list.map { it.toDomain() }
         }
     }
 
     // 2. Implémente la création de playlist
-    override suspend fun createPlaylist(name: String): Long {
-        val entity = PlaylistEntity(playlistName = name)
+    override suspend fun createPlaylist(name: String, userId: Long): Long {
+        val entity = PlaylistEntity(playlistName = name, ownerId = userId)
         return playlistDao.createPlaylist(entity)
     }
 

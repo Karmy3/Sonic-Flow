@@ -7,6 +7,8 @@ import androidx.room.PrimaryKey
 data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true)
     val playlistId: Long = 0,
+    val ownerId: Long,
     val playlistName: String,
+    val playlistImageUri: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 )

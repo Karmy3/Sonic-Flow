@@ -11,6 +11,8 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import com.example.sonicflow.presentation.viewmodel.PlaylistViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,8 +30,10 @@ fun PlaylistDetailScreen(
     playlistId: Long,
     playlistName: String,
     navController: NavHostController,
-    playlistViewModel: PlaylistViewModel
+    playlistViewModel: PlaylistViewModel,
 ) {
+    val user by playlistViewModel.currentUser.collectAsState()
+
     Scaffold(
         containerColor = BackgroundDark,
         topBar = {
@@ -55,37 +60,79 @@ fun PlaylistDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    modifier = Modifier.size(150.dp).clip(RoundedCornerShape(8.dp)).background(SurfaceDark),
+                    modifier = Modifier
+                        .size(140.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(SurfaceDark)
+                        .clickable { /* ACTION: Ouvrir galerie pour changer l'image */ },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.MusicNote, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(60.dp))
+                    Icon(
+                        Icons.Default.MusicNote,
+                        contentDescription = null,
+                        tint = Color.Gray.copy(alpha = 0.5f),
+                        modifier = Modifier.size(60.dp)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(8.dp)
+                            .size(24.dp)
+                            .background(PurpleMain, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    }
                 }
 
-                Spacer(modifier = Modifier.width(20.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
-                Column {
-                    Text(text = playlistName, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(8.dp))
-
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Modifier",
+                        text = playlistName,
                         color = Color.White,
-                        modifier = Modifier
-                            .background(SurfaceDark, RoundedCornerShape(20.dp))
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
-                            .clickable { /* Action */ },
-                        fontSize = 14.sp
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        lineHeight = 32.sp
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Auteur (Avatar + Nom)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(PurpleMain), contentAlignment = Alignment.Center) {
-                            Text("A", color = Color.White, fontSize = 12.sp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable {}
+                    ) {
+                        if (user?.profileImageUri != null) {
+                            AsyncImage(
+                                model = user?.profileImageUri,
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp).clip(CircleShape)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(PurpleMain),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = user?.username?.take(1)?.uppercase() ?: "?",
+                                    color = Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
+
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "AidiRah Karmy", color = Color.White, fontSize = 14.sp)
+
+                        Text(
+                            text = user?.username ?: "Unknown User",
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                     }
                 }
             }
@@ -107,9 +154,9 @@ fun PlaylistDetailScreen(
 
             //SECTION TITRES RECOMMANDÉS
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                Text("Titres recommandés", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text("Recommended Titles", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("Connectez-vous pour afficher les titres recommandés.", color = Color.Gray, fontSize = 14.sp)
+                Text("Log in to see recommended titles.", color = Color.Gray, fontSize = 14.sp)
             }
         }
     }

@@ -27,8 +27,8 @@ interface PlaylistDao {
     suspend fun removeTrackFromPlaylist(crossRef: PlaylistTrackCrossRef)
 
     @Transaction
-    @Query("SELECT * FROM playlists")
-    fun getAllPlaylistsWithTracks(): Flow<List<PlaylistWithTracks>>
+    @Query("SELECT * FROM playlists WHERE ownerId = :userId")
+    fun getPlaylistsForUser(userId: Long): Flow<List<PlaylistWithTracks>>
 
     @Transaction
     @Query("SELECT * FROM playlists WHERE playlistId = :playlistId")

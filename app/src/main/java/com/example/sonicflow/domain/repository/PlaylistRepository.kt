@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface PlaylistRepository {
     // Récupère toutes les playlists en temps réel via un Flow
-    fun getPlaylists(): Flow<List<Playlist>>
+    fun getPlaylists(userId: Long): Flow<List<Playlist>>
 
     // Créer une nouvelle playlist
-    suspend fun createPlaylist(name: String): Long
+    suspend fun createPlaylist(name: String, userId: Long): Long
 
     // Ajouter un morceau à une playlist
     suspend fun addTrackToPlaylist(track : Track, playlistId: Long)

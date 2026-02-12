@@ -3,12 +3,14 @@ package com.example.sonicflow.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.sonicflow.data.MusicControllerHandler
+import com.example.sonicflow.data.dataSources.local.room.entities.PlaylistWithTracks
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.domain.repository.AuthRepository
 import com.example.sonicflow.domain.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -136,6 +138,17 @@ class PlaylistViewModel @Inject constructor(
                 onSuccess()
             }
         }
+    }
+
+    fun updatePlaylistImage(playlistId: Long, uri: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val playlist = repository.getPlaylistById(playlistId)
+            repository.updatePlaylist(playlist.copy(playlistImageUri = uri))
+        }
+    }
+
+    fun getPlaylistDetails(playlistId: Long): Flow<PlaylistWithTracks> {
+        return repository.getPlaylistWithTracks(playlistId)
     }
 
 }

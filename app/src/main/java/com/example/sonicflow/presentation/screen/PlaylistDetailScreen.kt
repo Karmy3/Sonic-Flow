@@ -1,6 +1,9 @@
 package com.example.sonicflow.presentation.screen
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -64,6 +68,15 @@ fun PlaylistDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     var trackToDelete by remember { mutableStateOf<Track?>(null) }
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri ->
+            uri?.let {
+                playlistViewModel.updatePlaylistImage(playlistId, it.toString())
+            }
+        }
+    )
+    val playlistWithTracks by playlistViewModel.getPlaylistDetails(playlistId).collectAsState(initial = null)
 
     if (trackToDelete != null) {
         AlertDialog(
@@ -229,24 +242,27 @@ fun PlaylistDetailScreen(
                         .size(140.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(SurfaceDark)
-                        .clickable { /* ACTION: Ouvrir galerie pour changer l'image */ },
+                        .clickable {
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        Icons.Default.MusicNote,
-                        contentDescription = null,
-                        tint = Color.Gray.copy(alpha = 0.5f),
-                        modifier = Modifier.size(60.dp)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(8.dp)
-                            .size(24.dp)
-                            .background(PurpleMain, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                    if (playlistWithTracks?.playlist?.playlistImageUri != null) {
+                        AsyncImage(
+                            model = playlistWithTracks?.playlist?.playlistImageUri,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            Icons.Default.MusicNote,
+                            contentDescription = null,
+                            tint = Color.Gray.copy(alpha = 0.5f),
+                            modifier = Modifier.size(60.dp)
+                        )
                     }
                 }
 

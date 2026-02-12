@@ -1,0 +1,47 @@
+package com.example.sonicflow.data.repository
+
+import com.example.sonicflow.data.dataSources.local.room.dao.PlaylistDao
+import com.example.sonicflow.data.dataSources.local.room.entities.PlaylistEntity
+import com.example.sonicflow.data.dataSources.local.room.entities.PlaylistTrackCrossRef
+import com.example.sonicflow.data.mapper.toDomain
+import com.example.sonicflow.data.mapper.toEntity
+import com.example.sonicflow.domain.model.Playlist
+import com.example.sonicflow.domain.model.Track
+import com.example.sonicflow.domain.repository.PlaylistRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+class PlaylistRepositoryImpl @Inject constructor(
+    private val playlistDao: PlaylistDao
+) : PlaylistRepository {
+    // 1.
+    override fun getPlaylists(): Flow<List<Playlist>> {
+        return playlistDao.getAllPlaylistsWithTracks().map { list ->
+            list.map { it.toDomain() }
+        }
+    }
+
+    // 2. Implémente la création de playlist
+    override suspend fun createPlaylist(name: String): Long {
+        val entity = PlaylistEntity(playlistName = name)
+        return playlistDao.createPlaylist(entity)
+    }
+
+    // 3. Implémente l'ajout de morceau
+    override suspend fun addTrackToPlaylist(track: Track, playlistId: Long) {
+        playlistDao.insertTrack(track.toEntity())
+
+        val crossRef = PlaylistTrackCrossRef(playlistId = playlistId, trackId = track.id)
+        playlistDao.addTrackToPlaylist(crossRef)
+    }
+
+    // 4.
+    override fun getTracksForPlaylist(playlistId: Long): Flow<List<Track>> {
+        return playlistDao.getPlaylistWithTracks(playlistId).map { playlistWithTracks ->
+            playlistWithTracks?.tracks?.map { it.toDomain() } ?: emptyList()
+        }
+    }
+}

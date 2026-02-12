@@ -1,5 +1,6 @@
 package com.example.sonicflow.service
 
+import android.content.Intent
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -8,6 +9,13 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MusicService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val player = mediaSession?.player
+        if (player?.playWhenReady == false || player?.mediaItemCount == 0) {
+            stopSelf()
+        }
+    }
 
     // Cette méthode est appelée par Android quand le service démarre
     override fun onCreate() {

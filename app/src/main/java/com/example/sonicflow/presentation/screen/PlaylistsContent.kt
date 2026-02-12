@@ -116,7 +116,7 @@ fun PlaylistItemView(
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "${playlist.trackCount} tracks",
+                text = "${playlist.tracks.size} tracks",
                 color = Color.Gray,
                 fontSize = 13.sp
             )

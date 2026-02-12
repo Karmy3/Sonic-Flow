@@ -48,6 +48,7 @@ import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
 import coil.compose.AsyncImage
+import com.example.sonicflow.presentation.viewmodel.PlaylistViewModel
 import com.example.sonicflow.presentation.viewmodel.SortOrder
 
 val BackgroundDark = Color(0xFF0F0E13)
@@ -60,6 +61,7 @@ fun HomeScreen(
     navController: NavHostController,
     viewModel: HomeViewModel,
     playerViewModel: PlayerViewModel,
+    playlistViewModel: PlaylistViewModel,
     currentTrack: Track?,
     isPlaying: Boolean,
     onTrackClick: (Track) -> Unit,
@@ -70,9 +72,11 @@ fun HomeScreen(
     var showMenu by remember { mutableStateOf(false) }
     var selectedTrackForMenu by remember { mutableStateOf<Track?>(null) }
     val sheetState = rememberModalBottomSheetState()
-    var selectedTab by remember { mutableStateOf("Tracks") }
+    val selectedTab by viewModel.selectedTab.collectAsState()
     var isSearchActive by remember { mutableStateOf(false) }
     val user by viewModel.currentUser.collectAsState()
+    var showCreateSheet by remember { mutableStateOf(false) }
+    val filteredPlaylists by playlistViewModel.allPlaylists.collectAsState()
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -124,7 +128,9 @@ fun HomeScreen(
                         // ÉTAT RECHERCHE : Champ de texte + Icône Fermer
                         TextField(
                             value = viewModel.searchQuery,
-                            onValueChange = { viewModel.onSearchQueryChange(it) },
+                            onValueChange = {
+                                viewModel.onSearchQueryChange(it)
+                                playlistViewModel.onSearchQueryChanged(it) },
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = { Text("Search ...", color = Color.Gray) },
                             colors = TextFieldDefaults.colors(
@@ -160,7 +166,7 @@ fun HomeScreen(
                         // Onglet Tracks
                         Text(
                             text = "Tracks",
-                            modifier = Modifier.clickable { selectedTab = "Tracks" },
+                            modifier = Modifier.clickable {  viewModel.onTabSelected("Tracks")},
                             color = if (selectedTab == "Tracks") PurpleMain else Color.Gray,
                             fontWeight = if (selectedTab == "Tracks") FontWeight.Bold else FontWeight.Normal
                         )
@@ -168,7 +174,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.width(20.dp))
                         Text(
                             text = "Albums",
-                            modifier = Modifier.clickable { selectedTab = "Albums" },
+                            modifier = Modifier.clickable { viewModel.onTabSelected("Albums") },
                             color = if (selectedTab == "Albums") PurpleMain else Color.Gray,
                             fontWeight = if (selectedTab == "Albums") FontWeight.Bold else FontWeight.Normal
                         )
@@ -178,7 +184,7 @@ fun HomeScreen(
                         // Onglet Playlists
                         Text(
                             text = "Playlists",
-                            modifier = Modifier.clickable { selectedTab = "Playlists" }, // On change l'état ici
+                            modifier = Modifier.clickable { viewModel.onTabSelected("Playlists") }, // On change l'état ici
                             color = if (selectedTab == "Playlists") PurpleMain else Color.Gray,
                             fontWeight = if (selectedTab == "Playlists") FontWeight.Bold else FontWeight.Normal
                         )
@@ -230,13 +236,26 @@ fun HomeScreen(
                 }
 
                 "Playlists" -> {
-                    val filteredPlaylists by viewModel.playlists.observeAsState(emptyList())
-
                     PlaylistsContent(
                         playlists = filteredPlaylists,
-                        onCreateClick = { },
-                        onPlaylistClick = { playlist -> println("Clic sur ${playlist.name}") }
+                        onCreateClick = {showCreateSheet = true },
+                        onPlaylistClick = { playlist ->
+                            navController.navigate("playlist_detail/${playlist.id}/${playlist.name}")}
                     )
+
+                    if (showCreateSheet) {
+                        CreatePlaylistSheet(
+                            onDismiss = { showCreateSheet = false },
+                            onCreate = { playlistName ->
+                                // Appelle la fonction du ViewModel avec le callback de navigation
+                                playlistViewModel.createPlaylist(playlistName) { newId ->
+                                    showCreateSheet = false
+                                    // Navigue direct vers l'écran de détail après création
+                                    navController.navigate("playlist_detail/$newId/$playlistName")
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }

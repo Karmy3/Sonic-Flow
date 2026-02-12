@@ -21,12 +21,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import androidx.lifecycle.map
 import com.example.sonicflow.data.UserPreferences
-import com.example.sonicflow.domain.model.Playlist
 import com.example.sonicflow.domain.model.User
 import com.example.sonicflow.domain.repository.AuthRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -47,7 +48,12 @@ class HomeViewModel @Inject constructor(
     application: Application // On injecte l'application pour avoir accès au contentResolver
 ) : AndroidViewModel(application) { // On hérite de AndroidViewModel
     private val _tracks = MutableLiveData<List<Track>>(emptyList())
-    // État du tri actuel (A-Z par défaut)
+    private val _selectedTab = MutableStateFlow("Tracks")
+    val selectedTab = _selectedTab.asStateFlow()
+
+    fun onTabSelected(tab: String) {
+        _selectedTab.value = tab
+    }
     var currentSortOrder by mutableStateOf(SortOrder.ARTIST_AZ)
         private set
     var searchQuery by mutableStateOf("")
@@ -57,15 +63,6 @@ class HomeViewModel @Inject constructor(
     val tracks = MediatorLiveData<List<Track>>().apply {
         addSource(_tracks) { refreshList() }
     }
-
-    private val _playlists = MutableLiveData<List<Playlist>>(
-        listOf(
-            Playlist(1, "Chill Mix", 12),
-            Playlist(2, "Rock Classics", 45),
-            Playlist(3, "Gym Energy", 28),
-            Playlist(4, "Focus & Study", 10)
-        )
-    )
 
     // 1. Définir l'espion (l'observateur)
     private val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
@@ -176,14 +173,6 @@ class HomeViewModel @Inject constructor(
             }
         }
 
-        val basePlaylists = _playlists.value ?: emptyList()
-        playlists.value = if (query.isBlank()) {
-            basePlaylists.sortedBy { it.name.lowercase() }
-        } else {
-            basePlaylists.filter { it.name.contains(query, ignoreCase = true) }
-                .sortedBy { it.name.lowercase() }
-        }
-
         tracks.value = when (currentSortOrder) {
             SortOrder.ARTIST_AZ -> {
                 filteredList.sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
@@ -205,11 +194,6 @@ class HomeViewModel @Inject constructor(
         searchQuery = newQuery
         refreshList() // On relance le filtrage/tri immédiatement
     }
-
-    val playlists = MediatorLiveData<List<Playlist>>().apply {
-        addSource(_playlists) { refreshList() }
-    }
-
     val currentUser: StateFlow<User?> = authRepository.getLoggedInUser()
         .stateIn(
             scope = viewModelScope,

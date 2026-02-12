@@ -1,7 +1,7 @@
 package com.example.sonicflow.domain.model
 
 data class Playlist(
-    val id: Int,
+    val id: Long,
     val name: String,
-    val trackCount: Int
+    val tracks: List<Track> = emptyList()
 )

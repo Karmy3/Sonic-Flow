@@ -10,17 +10,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.sonicflow.presentation.screen.AddTracksScreen
 import com.example.sonicflow.presentation.screen.HomeScreen
 import com.example.sonicflow.presentation.screen.PlayerScreen
+import com.example.sonicflow.presentation.screen.PlaylistDetailScreen
 import com.example.sonicflow.presentation.screen.SignInScreen
 import com.example.sonicflow.presentation.screen.SignOutScreen
 import com.example.sonicflow.presentation.screen.SignUpScreen
 import com.example.sonicflow.presentation.viewmodel.AuthViewModel
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
+import com.example.sonicflow.presentation.viewmodel.PlaylistViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,6 +45,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: HomeViewModel = hiltViewModel()
             val authViewModel: AuthViewModel = hiltViewModel()
             val playerViewModel: PlayerViewModel = hiltViewModel()
+            val playlistViewModel: PlaylistViewModel =hiltViewModel()
             val context = LocalContext.current
 
             val currentTrack = playerViewModel.currentTrack
@@ -92,6 +98,7 @@ class MainActivity : ComponentActivity() {
                         navController=navController,
                         viewModel = viewModel,
                         playerViewModel = playerViewModel,
+                        playlistViewModel= playlistViewModel,
                         currentTrack = currentTrack,
                         isPlaying = isPlaying,
                         onTrackClick = { track ->
@@ -142,6 +149,28 @@ class MainActivity : ComponentActivity() {
                         },
                         onCancel = { navController.popBackStack() }
                     )
+                }
+
+                // Écran 6 : Détail de playlist
+                composable(
+                    route = "playlist_detail/{id}/{name}",
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.LongType },
+                        navArgument("name") { type = NavType.StringType }
+                    )
+                ) { backStackEntry ->
+                    val id = backStackEntry.arguments?.getLong("id") ?: 0L
+                    val name = backStackEntry.arguments?.getString("name") ?: ""
+                    PlaylistDetailScreen(id, name, navController, playlistViewModel)
+                }
+
+                // Écran 7 : Sélection de Morceaux de musique
+                composable(
+                    route = "add_tracks_to_playlist/{playlistId}",
+                    arguments = listOf(navArgument("playlistId") { type = NavType.LongType })
+                ) { backStackEntry ->
+                    val id = backStackEntry.arguments?.getLong("playlistId") ?: 0L
+                    AddTracksScreen(id, navController, viewModel, playlistViewModel)
                 }
             }
         }

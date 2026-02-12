@@ -20,6 +20,7 @@ import com.example.sonicflow.domain.repository.MusicRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import androidx.lifecycle.map
+import com.example.sonicflow.data.MusicControllerHandler
 import com.example.sonicflow.data.UserPreferences
 import com.example.sonicflow.domain.model.User
 import com.example.sonicflow.domain.repository.AuthRepository
@@ -45,6 +46,7 @@ class HomeViewModel @Inject constructor(
     private val repository: MusicRepository,
     private val userPreferences: UserPreferences,
     private val authRepository: AuthRepository,
+    private val musicHandler: MusicControllerHandler,
     application: Application // On injecte l'application pour avoir accès au contentResolver
 ) : AndroidViewModel(application) { // On hérite de AndroidViewModel
     private val _tracks = MutableLiveData<List<Track>>(emptyList())
@@ -75,14 +77,14 @@ class HomeViewModel @Inject constructor(
 
     //2.
     init {
-        // Enregistrer l'observateur de MediaStore
+        // 1. Garde ta gestion du MediaStore (Indispensable pour voir tes fichiers)
         application.contentResolver.registerContentObserver(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             true,
             observer
         )
 
-        // Charger la préférence de tri sauvegardée
+        // 2. Garde ta gestion du tri (Indispensable pour l'affichage de la liste)
         viewModelScope.launch {
             userPreferences.sortOrder.collect { savedOrder ->
                 currentSortOrder = savedOrder
@@ -90,6 +92,17 @@ class HomeViewModel @Inject constructor(
                     loadMusic()
                 } else {
                     refreshList()
+                }
+            }
+        }
+
+        // 3. AJOUTE cette partie pour la persistance de la chanson
+        viewModelScope.launch {
+            userPreferences.lastTrackId.collect { savedTrackId ->
+                if (savedTrackId != null) {
+                    val track = repository.getTrackById(savedTrackId)
+
+                    musicHandler.setInitialTrack(track)
                 }
             }
         }

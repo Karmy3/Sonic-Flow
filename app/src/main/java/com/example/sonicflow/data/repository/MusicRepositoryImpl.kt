@@ -3,6 +3,7 @@ package com.example.sonicflow.data.repository
 import android.content.ContentUris
 import android.content.Context
 import android.provider.MediaStore
+import com.example.sonicflow.data.mapper.toDomain
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.domain.repository.MusicRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -59,5 +60,10 @@ class MusicRepositoryImpl @Inject constructor(
             }
         }
         return tracks
+    }
+
+    override suspend fun getTrackById(trackId: String): Track {
+        val allTracks = getAllAudioFiles()
+        return allTracks.find { it.id.toString() == trackId } ?: allTracks.first()
     }
 }

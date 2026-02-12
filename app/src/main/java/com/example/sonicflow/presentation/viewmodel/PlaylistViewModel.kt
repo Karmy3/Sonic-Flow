@@ -3,6 +3,7 @@ package com.example.sonicflow.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.sonicflow.data.MusicControllerHandler
+import com.example.sonicflow.data.UserPreferences
 import com.example.sonicflow.data.dataSources.local.room.entities.PlaylistWithTracks
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.domain.repository.AuthRepository
@@ -91,7 +92,6 @@ class PlaylistViewModel @Inject constructor(
             }
         }
     }
-
 
     fun playTrack(track: Track) {
         val currentlyPlaying = currentTrack.value

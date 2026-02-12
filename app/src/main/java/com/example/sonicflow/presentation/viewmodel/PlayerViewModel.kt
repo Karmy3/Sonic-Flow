@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.media3.exoplayer.ExoPlayer
+import com.example.sonicflow.data.MusicControllerHandler
 import com.google.common.util.concurrent.ListenableFuture
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.service.MusicService
@@ -19,7 +20,9 @@ import javax.inject.Inject
 
 
 @HiltViewModel
-class PlayerViewModel @Inject constructor() : ViewModel() {
+class PlayerViewModel @Inject constructor(
+    private val musicHandler: MusicControllerHandler
+) : ViewModel() {
     private var browserFuture: ListenableFuture<MediaController>? = null
     private val mediaController: MediaController? get() = if (browserFuture?.isDone == true) browserFuture?.get() else null
     var isPlaying by mutableStateOf(false)
@@ -88,36 +91,11 @@ class PlayerViewModel @Inject constructor() : ViewModel() {
         }
     }
 
+
     fun playTrack(track: Track, allTracks: List<Track>) {
         musicListMemory = allTracks ?: listOf(track)
         currentTrack = track
-        val controller = mediaController ?: return
-
-        // 1. Convertir toute la liste de musique en MediaItems
-        val mediaItems = allTracks.map { t ->
-            val extras = android.os.Bundle().apply {
-                putLong("ALBUM_ID", t.albumId)
-            }
-            MediaItem.Builder()
-                .setMediaId(t.id.toString())
-                .setUri(t.path)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(t.title)
-                        .setArtist(t.artist)
-                        .setExtras(extras)
-                        .build()
-                )
-                .build()
-        }
-
-        // 2. Trouver l'index de la musique cliquée
-        val startIndex = allTracks.indexOf(track)
-
-        // 3. Charger TOUTE la liste et commencer à l'index choisi
-        controller.setMediaItems(mediaItems, startIndex, 0L)
-        controller.prepare()
-        controller.play()
+        musicHandler.playTrack(track)
     }
 
     fun skipToPrevious() {

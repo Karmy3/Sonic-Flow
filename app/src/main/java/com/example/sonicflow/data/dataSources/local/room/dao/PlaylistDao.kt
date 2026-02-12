@@ -46,4 +46,7 @@ interface PlaylistDao {
 
     @Delete
     suspend fun deletePlaylist(playlist: PlaylistEntity)
+
+    @Query("SELECT * FROM tracks WHERE id = :trackId")
+    suspend fun getTrackById(trackId: Long): TrackEntity
 }

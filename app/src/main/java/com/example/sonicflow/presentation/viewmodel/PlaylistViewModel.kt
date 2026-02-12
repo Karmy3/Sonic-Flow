@@ -82,7 +82,7 @@ class PlaylistViewModel @Inject constructor(
     fun loadTracks(playlistId: Long) {
         println("DEBUG: Chargement de la playlist ID: $playlistId")
         loadJob?.cancel()
-        loadJob = viewModelScope.launch {
+        loadJob = viewModelScope.launch(Dispatchers.IO)  {
             repository.getTracksForPlaylist(playlistId).collect { tracks ->
                 _playlistTracks.value = tracks
             }
@@ -106,6 +106,18 @@ class PlaylistViewModel @Inject constructor(
             musicHandler.pause()
         } else {
             musicHandler.playTrack(tracks.first())
+        }
+    }
+
+    fun removeTrackFromPlaylist(track: Track, playlistId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                repository.removeTrackFromPlaylist(track.id, playlistId)
+                loadTracks(playlistId)
+                println("DEBUG: Track ${track.id} removed from playlist $playlistId")
+            } catch (e: Exception) {
+                println("DEBUG: Error while removing: ${e.message}")
+            }
         }
     }
 

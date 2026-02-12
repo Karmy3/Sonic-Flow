@@ -60,6 +60,31 @@ fun PlaylistDetailScreen(
     val isPlaying by playlistViewModel.isPlaying.collectAsState()
     val currentPlaylistTracks by playlistViewModel.playlistTracks.collectAsState()
     val playingTrack by playlistViewModel.currentTrack.collectAsState()
+    var trackToDelete by remember { mutableStateOf<Track?>(null) }
+
+    if (trackToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { trackToDelete = null },
+            title = { Text("Remove Track", color = Color.White) },
+            text = { Text("Do you want to remove '${trackToDelete?.title}' from this playlist?", color = Color.Gray) },
+            containerColor = SurfaceDark,
+            confirmButton = {
+                TextButton(onClick = {
+                    trackToDelete?.let { track ->
+                        playlistViewModel.removeTrackFromPlaylist(track, playlistId)
+                    }
+                    trackToDelete = null
+                }) {
+                    Text("Remove", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { trackToDelete = null }) {
+                    Text("Cancel", color = Color.White)
+                }
+            }
+        )
+    }
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -228,7 +253,10 @@ fun PlaylistDetailScreen(
                             modifier = Modifier.padding(16.dp)
                         )
                     }
-                    items(playlistTracks) { track ->
+                    items(
+                        playlistTracks,
+                        key = { it.id }
+                    ) { track ->
                         val isActuallyInPlaylist = currentPlaylistTracks.any { it.id == track.id }
                         val isThisSpecificTrackPlaying = isPlaying && track.id == playingTrack?.id
 
@@ -240,8 +268,12 @@ fun PlaylistDetailScreen(
                                 playlistViewModel.playTrack(track)
                             },
                             onAddClick = {
-                                playlistViewModel.addTrackToPlaylist(track, playlistId)
-                                Toast.makeText(context, "${track.title} Added", Toast.LENGTH_SHORT).show()
+                                if (isActuallyInPlaylist) {
+                                    trackToDelete = track
+                                } else {
+                                    playlistViewModel.addTrackToPlaylist(track, playlistId)
+                                    Toast.makeText(context, "Added to playlist", Toast.LENGTH_SHORT).show()
+                                }
                             }
                         )
                     }
@@ -258,58 +290,6 @@ fun PlaylistDetailScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun TrackItemRow(track: Track, isAdded: Boolean,onAddClick: () -> Unit)  {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(SurfaceDark),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.MusicNote,
-                contentDescription = null,
-                tint = Color.Gray
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = track.title,
-                color = Color.White,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1
-            )
-            Text(
-                text = track.artist,
-                color = Color.Gray,
-                fontSize = 14.sp
-            )
-        }
-
-        IconButton(onClick = {
-            if (!isAdded) { onAddClick() }
-        }) {
-            Icon(
-                imageVector = if (isAdded) Icons.Default.CheckCircle else Icons.Default.AddCircleOutline,
-                contentDescription = null,
-                tint = if (isAdded) PurpleMain else Color.White,
-                modifier = Modifier.size(28.dp)
-            )
         }
     }
 }

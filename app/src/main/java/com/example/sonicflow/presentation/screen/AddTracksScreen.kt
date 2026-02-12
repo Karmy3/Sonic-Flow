@@ -40,6 +40,31 @@ fun AddTracksScreen(
     val context = LocalContext.current
     val isPlaying by playlistViewModel.isPlaying.collectAsState()
     val playingTrack by playlistViewModel.currentTrack.collectAsState()
+    var trackToDelete by remember { mutableStateOf<Track?>(null) }
+
+    if (trackToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { trackToDelete = null },
+            title = { Text("Remove Track", color = Color.White) },
+            text = { Text("Do you want to remove '${trackToDelete?.title}' from this playlist?", color = Color.Gray) },
+            containerColor = SurfaceDark,
+            confirmButton = {
+                TextButton(onClick = {
+                    trackToDelete?.let { track ->
+                        playlistViewModel.removeTrackFromPlaylist(track, playlistId)
+                    }
+                    trackToDelete = null
+                }) {
+                    Text("Remove", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { trackToDelete = null }) {
+                    Text("Cancel", color = Color.White)
+                }
+            }
+        )
+    }
 
     Column(modifier = Modifier.fillMaxSize().background(BackgroundDark)) {
         Row(
@@ -76,7 +101,10 @@ fun AddTracksScreen(
                 Text("Titres likés", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.padding(16.dp))
             }
 
-            items(tracks) { track ->
+            items(
+                tracks,
+                key = { it.id }
+            ) { track ->
                 val isActuallyInPlaylist = currentPlaylistTracks.any { it.id == track.id }
                 val isThisSpecificTrackPlaying = isPlaying && track.id == playingTrack?.id
 
@@ -88,8 +116,12 @@ fun AddTracksScreen(
                         playlistViewModel.playTrack(track)
                     },
                     onAddClick = {
-                        playlistViewModel.addTrackToPlaylist(track, playlistId)
-                        Toast.makeText(context, "${track.title} Added", Toast.LENGTH_SHORT).show()
+                        if (isActuallyInPlaylist) {
+                            trackToDelete = track
+                        } else {
+                            playlistViewModel.addTrackToPlaylist(track, playlistId)
+                            Toast.makeText(context, "Added to playlist", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 )
 
@@ -140,7 +172,7 @@ fun TrackSelectionRow(
 
         // Bouton (+) Cercle
         IconButton(onClick = {
-            if (!isAdded) { onAddClick() }
+            onAddClick()
         }) {
             Icon(
                 imageVector = if (isAdded) Icons.Default.CheckCircle else Icons.Default.AddCircleOutline,

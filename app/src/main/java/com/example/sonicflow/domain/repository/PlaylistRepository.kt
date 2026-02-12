@@ -14,4 +14,5 @@ interface PlaylistRepository {
     // Ajouter un morceau à une playlist
     suspend fun addTrackToPlaylist(track : Track, playlistId: Long)
     fun getTracksForPlaylist(playlistId: Long): Flow<List<Track>>
+    suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long)
 }

@@ -45,4 +45,12 @@ class PlaylistRepositoryImpl @Inject constructor(
             playlistWithTracks?.tracks?.map { it.toDomain() } ?: emptyList()
         }
     }
+
+    override suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) {
+        val crossRef = PlaylistTrackCrossRef(
+            playlistId = playlistId,
+            trackId = trackId
+        )
+        playlistDao.removeTrackFromPlaylist(crossRef)
+    }
 }

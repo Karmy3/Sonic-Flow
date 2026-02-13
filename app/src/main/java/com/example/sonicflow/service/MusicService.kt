@@ -5,6 +5,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+
 
 @AndroidEntryPoint
 class MusicService : MediaSessionService() {
@@ -20,9 +23,19 @@ class MusicService : MediaSessionService() {
     // Cette méthode est appelée par Android quand le service démarre
     override fun onCreate() {
         super.onCreate()
-        // On crée le lecteur audio (ExoPlayer)
-        val player = ExoPlayer.Builder(this).build()
-        // On lie le lecteur à une session (pour la notification et l'écran de verrouillage)
+        // 1. Définir le type de contenu (Musique)
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+            .build()
+
+        // 2. On crée le lecteur audio (ExoPlayer)
+        val player = ExoPlayer.Builder(this)
+            .setAudioAttributes(audioAttributes, true) // true = gestion auto des appels/focus
+            .setHandleAudioBecomingNoisy(true) // Pause si on débranche le casque
+            .build()
+
+        // 3. On lie le lecteur à une session (pour la notification et l'écran de verrouillage)
         mediaSession = MediaSession.Builder(this, player).build()
     }
 

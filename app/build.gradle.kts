@@ -102,6 +102,9 @@ dependencies {
     implementation(libs.firebase.auth.ktx)
     implementation(libs.play.services.auth)
     implementation(libs.coil.gif)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.material)
+    implementation(libs.androidx.activity.ktx)
 }
 configurations.all {
     resolutionStrategy.eachDependency {

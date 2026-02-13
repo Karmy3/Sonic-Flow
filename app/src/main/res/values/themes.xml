@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.SonicFlow" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.SonicFlow" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#1A0D1A</item>
+    </style>
+
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#1A0D1A</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.SonicFlow</item>
+    </style>
+
 </resources>

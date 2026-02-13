@@ -7,17 +7,21 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.sonicflow.presentation.screen.AddTracksScreen
+import com.example.sonicflow.presentation.screen.CustomSplashScreen
 import com.example.sonicflow.presentation.screen.HomeScreen
 import com.example.sonicflow.presentation.screen.PlayerScreen
 import com.example.sonicflow.presentation.screen.PlaylistDetailScreen
@@ -32,6 +36,7 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val viewModel: HomeViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val permissionsToRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -43,6 +48,7 @@ class MainActivity : ComponentActivity() {
             arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
         setContent {
+            val user by viewModel.currentUser.collectAsState()
             val navController = rememberNavController()
             val viewModel: HomeViewModel = hiltViewModel()
             val authViewModel: AuthViewModel = hiltViewModel()
@@ -75,10 +81,17 @@ class MainActivity : ComponentActivity() {
                 permissionLauncher.launch(permissionsToRequest)
             }
 
-            NavHost(
-                navController = navController,
-                startDestination = if (authViewModel.isLoggedIn) "library" else "signIn"
-            ) {
+            NavHost(navController = navController, startDestination = "splash_screen")
+            {
+                composable("splash_screen") {
+                    CustomSplashScreen(onFinished = {
+                        // On vérifie l'utilisateur APRÈS le splash
+                        val route = if (user == null) "signIn" else "home"
+                        navController.navigate(route) {
+                            popUpTo("splash_screen") { inclusive = true }
+                        }
+                    })
+                }
 
                 // Écran 1 : Sign In
                 composable("signIn") {

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.example.sonicflow.data.mapper.toDomain
 
 @HiltViewModel
 class PlaylistViewModel @Inject constructor(
@@ -65,6 +66,10 @@ class PlaylistViewModel @Inject constructor(
     private val _allMusicTracks = MutableStateFlow<List<Track>>(emptyList())
     val allMusicTracks = _allMusicTracks.asStateFlow()
 
+    // Au lieu de charger juste les morceaux, on charge TOUT (Nom, Image, Morceaux)
+    private val _currentPlaylist = MutableStateFlow<PlaylistWithTracks?>(null)
+    val currentPlaylist = _currentPlaylist.asStateFlow()
+
     init {
         loadAllMusic()
     }
@@ -96,24 +101,20 @@ class PlaylistViewModel @Inject constructor(
             }
         }
     }
-
     fun loadTracks(playlistId: Long) {
-        println("DEBUG: Chargement de la playlist ID: $playlistId")
         loadJob?.cancel()
-        loadJob = viewModelScope.launch(Dispatchers.IO)  {
-            repository.getTracksForPlaylist(playlistId).collect { tracks ->
-                _playlistTracks.value = tracks
+        loadJob = viewModelScope.launch(Dispatchers.IO) {
+            repository.getPlaylistWithTracks(playlistId).collect { fullData ->
+                // 1. On met à jour les détails (Nom, Image, etc.)
+                _currentPlaylist.value = fullData
+
+                // 2. On transforme les Tracks de la DB vers le Domain pour l'UI
+                // C'est ICI qu'on règle l'erreur de "Type Mismatch"
+                val domainTracks = fullData.tracks.map { it.toDomain() }
+
+                // 3. On met à jour la liste des morceaux
+                _playlistTracks.value = domainTracks
             }
-        }
-    }
-
-    fun playTrack(track: Track, tracks: List<Track>) {
-        val currentlyPlaying = currentTrack.value
-
-        if (currentlyPlaying?.id == track.id && isPlaying.value) {
-            musicHandler.pause()
-        } else {
-            musicHandler.playTrack(track, tracks)
         }
     }
 
@@ -155,15 +156,27 @@ class PlaylistViewModel @Inject constructor(
         return repository.getPlaylistWithTracks(playlistId)
     }
 
+    fun playTrack(track: Track, tracks: List<Track>) {
+        val currentlyPlaying = currentTrack.value
+        val index = tracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+
+        if (currentlyPlaying?.id == track.id && isPlaying.value) {
+            musicHandler.pause()
+        } else {
+            // CORRECTION : Utilise playTrackList avec la liste et l'index
+            musicHandler.playTrackList(tracks, index)
+        }
+    }
+
     fun playTrackFromPlaylist(track: Track) {
         val tracksInThisPlaylist = _playlistTracks.value
-        // On envoie la liste restreinte au handler
-        musicHandler.playTrack(track, tracksInThisPlaylist)
+        val index = tracksInThisPlaylist.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+        musicHandler.playTrackList(tracksInThisPlaylist, index)
     }
 
     fun previewTrackBeforeAdding(track: Track, allAvailableTracks: List<Track>) {
-        // Ici on envoie la liste complète car on est dans le mode "Recherche/Ajout"
-        musicHandler.playTrack(track, allAvailableTracks)
+        val index = allAvailableTracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+        musicHandler.playTrackList(allAvailableTracks, index)
     }
 
 }

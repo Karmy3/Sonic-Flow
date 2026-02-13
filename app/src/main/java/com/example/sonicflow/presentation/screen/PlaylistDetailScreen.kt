@@ -270,7 +270,7 @@ fun PlaylistDetailScreen(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = playlistName,
+                        text = playlistWithTracks?.playlist?.playlistName ?: playlistName,
                         color = Color.White,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.ExtraBold,

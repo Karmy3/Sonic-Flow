@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
@@ -48,8 +50,8 @@ class MainActivity : ComponentActivity() {
             val playlistViewModel: PlaylistViewModel =hiltViewModel()
             val context = LocalContext.current
 
-            val currentTrack = playerViewModel.currentTrack
-            val isPlaying = playerViewModel.isPlaying
+            val currentTrack by playerViewModel.currentTrack.collectAsState(initial = null)
+            val isPlaying by playerViewModel.isPlaying.collectAsState(initial = false)
 
             // 1. Création du lanceur de permission
             val permissionLauncher = rememberLauncherForActivityResult(
@@ -67,7 +69,7 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(Unit) {
                 // Initialise la connexion au service audio
-                playerViewModel.setupController(context)
+                //Le hilt le fait car il s'initialise tout seul via Hilt.
 
                 // 2. On lance la demande groupée
                 permissionLauncher.launch(permissionsToRequest)

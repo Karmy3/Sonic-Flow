@@ -53,7 +53,7 @@ class MusicRepositoryImpl @Inject constructor(
                     title = cursor.getString(titleCol),
                     artist = cursor.getString(artistCol),
                     albumId = cursor.getLong(albumId),
-                    path = contentUri, // On stocke l'URI ici dans ton modèle
+                    path = contentUri,
                     duration = cursor.getLong(durationCol),
                     album = cursor.getString(albumCol) ?: "Unknown Album"
                 ))
@@ -62,8 +62,45 @@ class MusicRepositoryImpl @Inject constructor(
         return tracks
     }
 
-    override suspend fun getTrackById(trackId: String): Track {
-        val allTracks = getAllAudioFiles()
-        return allTracks.find { it.id.toString() == trackId } ?: allTracks.first()
+    override suspend fun getTrackById(trackId: Long): Track? {
+        val projection = arrayOf(
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM_ID,
+            MediaStore.Audio.Media.DATA,
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.ALBUM
+        )
+
+        // On cherche uniquement cette ligne précise
+        val selection = "${MediaStore.Audio.Media._ID} = ?"
+        val selectionArgs = arrayOf(trackId.toString())
+
+        return context.contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            selection,
+            selectionArgs,
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID))
+                val contentUri = ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    id
+                ).toString()
+
+                Track(
+                    id = id,
+                    title = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)),
+                    artist = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)),
+                    albumId = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)),
+                    path = contentUri,
+                    duration = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)),
+                    album = cursor.getString(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)) ?: "Unknown Album"
+                )
+            } else null
+        }
     }
 }

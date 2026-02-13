@@ -5,5 +5,5 @@ import com.example.sonicflow.domain.model.Track
 interface MusicRepository {
     suspend fun getAllAudioFiles(): List<Track>
 
-    suspend fun getTrackById(trackId: String): Track
+    suspend fun getTrackById(trackId: Long): Track?
 }

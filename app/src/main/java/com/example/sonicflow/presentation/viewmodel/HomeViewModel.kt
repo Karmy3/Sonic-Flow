@@ -67,8 +67,18 @@ class HomeViewModel @Inject constructor(
     }
 
     fun playTrack(track: Track) {
-        val allTracks = _tracks.value ?: emptyList()
-        musicHandler.playTrack(track, allTracks)
+        val allTracks = tracks.value ?: emptyList()
+        val index = allTracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+
+        musicHandler.playTrackList(allTracks, index)
+    }
+
+    fun playTrackFromList(track: Track, allTracks: List<Track>) {
+        // On trouve la position de la chanson cliquée
+        val index = allTracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+
+        // On envoie TOUTE la liste au MusicControllerHandler
+        musicHandler.playTrackList(allTracks, index)
     }
 
     // 1. Définir l'espion (l'observateur)

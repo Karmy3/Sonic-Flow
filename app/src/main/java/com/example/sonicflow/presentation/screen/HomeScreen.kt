@@ -48,6 +48,7 @@ import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.presentation.viewmodel.HomeViewModel
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
 import coil.compose.AsyncImage
+import com.example.sonicflow.presentation.screen.components.OptionItem
 import com.example.sonicflow.presentation.viewmodel.PlaylistViewModel
 import com.example.sonicflow.presentation.viewmodel.SortOrder
 
@@ -184,7 +185,7 @@ fun HomeScreen(
                         // Onglet Playlists
                         Text(
                             text = "Playlists",
-                            modifier = Modifier.clickable { viewModel.onTabSelected("Playlists") }, // On change l'état ici
+                            modifier = Modifier.clickable { viewModel.onTabSelected("Playlists") },
                             color = if (selectedTab == "Playlists") PurpleMain else Color.Gray,
                             fontWeight = if (selectedTab == "Playlists") FontWeight.Bold else FontWeight.Normal
                         )
@@ -213,7 +214,10 @@ fun HomeScreen(
                             val track = tracks.value!![index]
                             TrackItem(
                                 track = track,
-                                onClick = { onTrackClick(track) },
+                                onClick = {
+                                    viewModel.playTrack(track)
+                                    onMiniPlayerClick()
+                                },
                                 onMenuClick = {
                                     selectedTrackForMenu = track
                                     showMenu = true
@@ -266,7 +270,7 @@ fun HomeScreen(
         ModalBottomSheet(
             onDismissRequest = { showMenu = false },
             sheetState = sheetState,
-            containerColor = SurfaceDark, // Utilise tes couleurs personnalisées
+            containerColor = SurfaceDark,
             contentColor = Color.White
         ) {
             // Liste des actions

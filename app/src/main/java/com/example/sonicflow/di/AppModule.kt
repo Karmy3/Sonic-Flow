@@ -93,5 +93,10 @@ object AppModule {
         return db.playlistDao()
     }
 
+    @Provides
+    fun provideWaveformDao(db: SonicFlowDatabase): com.example.sonicflow.data.dataSources.local.room.dao.WaveformDao {
+        return db.waveformDao()
+    }
+
 }
 

@@ -360,7 +360,7 @@ fun PlaylistDetailScreen(
                             isAdded = isActuallyInPlaylist,
                             isPlaying = isThisSpecificTrackPlaying,
                             onPlayClick = {
-                                playlistViewModel.playTrack(track)
+                                playlistViewModel.playTrackFromPlaylist(track)
                             },
                             onAddClick = {
                                 if (isActuallyInPlaylist) {

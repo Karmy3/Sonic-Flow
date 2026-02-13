@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
                         currentTrack = currentTrack,
                         isPlaying = isPlaying,
                         onTrackClick = { track ->
-                            playerViewModel.playTrack(track, viewModel.tracks.value ?: emptyList())
+                            viewModel.playTrack(track)
                             navController.navigate("player")
                         },
                         onMiniPlayerClick = {

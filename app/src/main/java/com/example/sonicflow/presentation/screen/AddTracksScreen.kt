@@ -113,7 +113,7 @@ fun AddTracksScreen(
                     isAdded = isActuallyInPlaylist,
                     isPlaying = isThisSpecificTrackPlaying,
                     onPlayClick = {
-                        playlistViewModel.playTrack(track)
+                        playlistViewModel.playTrack(track, tracks)
                     },
                     onAddClick = {
                         if (isActuallyInPlaylist) {

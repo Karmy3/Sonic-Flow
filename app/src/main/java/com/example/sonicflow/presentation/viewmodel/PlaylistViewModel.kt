@@ -7,6 +7,7 @@ import com.example.sonicflow.data.UserPreferences
 import com.example.sonicflow.data.dataSources.local.room.entities.PlaylistWithTracks
 import com.example.sonicflow.domain.model.Track
 import com.example.sonicflow.domain.repository.AuthRepository
+import com.example.sonicflow.domain.repository.MusicRepository
 import com.example.sonicflow.domain.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +28,8 @@ import javax.inject.Inject
 class PlaylistViewModel @Inject constructor(
     private val musicHandler: MusicControllerHandler,
     private val repository: PlaylistRepository,
-    private val userRepository: AuthRepository
+    private val userRepository: AuthRepository,
+    private val musicRepository: MusicRepository,
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
@@ -60,6 +62,18 @@ class PlaylistViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+    private val _allMusicTracks = MutableStateFlow<List<Track>>(emptyList())
+    val allMusicTracks = _allMusicTracks.asStateFlow()
+
+    init {
+        loadAllMusic()
+    }
+
+    private fun loadAllMusic() {
+        viewModelScope.launch {
+            _allMusicTracks.value = musicRepository.getAllAudioFiles()
+        }
+    }
     fun onSearchQueryChanged(query: String) {
         _searchQuery.value = query
     }
@@ -93,23 +107,13 @@ class PlaylistViewModel @Inject constructor(
         }
     }
 
-    fun playTrack(track: Track) {
+    fun playTrack(track: Track, tracks: List<Track>) {
         val currentlyPlaying = currentTrack.value
 
         if (currentlyPlaying?.id == track.id && isPlaying.value) {
             musicHandler.pause()
         } else {
-            musicHandler.playTrack(track)
-        }
-    }
-
-    fun togglePlaylistPlay(tracks: List<Track>) {
-        if (tracks.isEmpty()) return
-
-        if (isPlaying.value) {
-            musicHandler.pause()
-        } else {
-            musicHandler.playTrack(tracks.first())
+            musicHandler.playTrack(track, tracks)
         }
     }
 
@@ -149,6 +153,17 @@ class PlaylistViewModel @Inject constructor(
 
     fun getPlaylistDetails(playlistId: Long): Flow<PlaylistWithTracks> {
         return repository.getPlaylistWithTracks(playlistId)
+    }
+
+    fun playTrackFromPlaylist(track: Track) {
+        val tracksInThisPlaylist = _playlistTracks.value
+        // On envoie la liste restreinte au handler
+        musicHandler.playTrack(track, tracksInThisPlaylist)
+    }
+
+    fun previewTrackBeforeAdding(track: Track, allAvailableTracks: List<Track>) {
+        // Ici on envoie la liste complète car on est dans le mode "Recherche/Ajout"
+        musicHandler.playTrack(track, allAvailableTracks)
     }
 
 }

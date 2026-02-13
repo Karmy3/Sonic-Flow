@@ -66,6 +66,11 @@ class HomeViewModel @Inject constructor(
         addSource(_tracks) { refreshList() }
     }
 
+    fun playTrack(track: Track) {
+        val allTracks = _tracks.value ?: emptyList()
+        musicHandler.playTrack(track, allTracks)
+    }
+
     // 1. Définir l'espion (l'observateur)
     private val observer = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {

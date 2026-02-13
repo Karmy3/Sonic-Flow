@@ -92,9 +92,7 @@ class PlayerViewModel @Inject constructor(
     }
 
 
-    fun playTrack(track: Track, allTracks: List<Track>) {
-        musicListMemory = allTracks ?: listOf(track)
-        currentTrack = track
+    fun playTrack(track: Track) {
         musicHandler.playTrack(track)
     }
 

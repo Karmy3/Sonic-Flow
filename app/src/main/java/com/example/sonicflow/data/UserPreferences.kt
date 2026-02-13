@@ -19,6 +19,7 @@ class UserPreferences(private val context: Context) {
     }
 
     // Sauvegarder la dernière chanson
+
     suspend fun saveLastTrack(trackId: String) {
         context.dataStore.edit { prefs ->
             prefs[LAST_TRACK_ID_KEY] = trackId

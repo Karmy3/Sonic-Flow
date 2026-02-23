@@ -70,6 +70,7 @@ class MusicControllerHandler @Inject constructor(
     }
 
     private fun setupController() {
+        controller?.repeatMode = Player.REPEAT_MODE_ALL
         controller?.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
                 _isPlaying.value = playing
@@ -121,6 +122,7 @@ class MusicControllerHandler @Inject constructor(
         _isPlaying.value = false
     }
     fun skipNext() { controller?.seekToNext() }
+
     fun skipPrev() { controller?.seekToPrevious() }
 
     fun seekTo(position: Long) {

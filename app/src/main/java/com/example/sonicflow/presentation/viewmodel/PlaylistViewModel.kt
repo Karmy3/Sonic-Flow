@@ -138,10 +138,16 @@ class PlaylistViewModel @Inject constructor(
 
     fun deletePlaylist(playlistId: Long, onSuccess: () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.deletePlaylist(playlistId)
+            // 1. ARRÊTER l'observation des morceaux immédiatement
+            loadJob?.cancel()
+
+            // 2. NAVIGUER d'abord (sur le fil principal)
             withContext(Dispatchers.Main) {
                 onSuccess()
             }
+
+            // 3. SUPPRIMER dans la base de données après (ou en même temps)
+            repository.deletePlaylist(playlistId)
         }
     }
 

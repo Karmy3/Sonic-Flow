@@ -1,5 +1,6 @@
 package com.example.sonicflow.presentation.screen
 
+import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -72,6 +73,12 @@ fun PlaylistDetailScreen(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             uri?.let {
+                try {
+                    val flag = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    context.contentResolver.takePersistableUriPermission(it, flag)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
                 playlistViewModel.updatePlaylistImage(playlistId, it.toString())
             }
         }
@@ -376,6 +383,8 @@ fun PlaylistDetailScreen(
 
                 item { Spacer(modifier = Modifier.height(40.dp)) }
 
+                /*
+
                 item {
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                         Text("Recommended Titles", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -384,6 +393,8 @@ fun PlaylistDetailScreen(
                         Spacer(modifier = Modifier.height(20.dp))
                     }
                 }
+
+                 */
             }
         }
     }

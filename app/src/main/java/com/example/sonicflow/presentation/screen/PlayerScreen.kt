@@ -7,6 +7,7 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,15 +18,20 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sonicflow.domain.model.Track
+import com.example.sonicflow.presentation.screen.components.OptionItem
 import com.example.sonicflow.presentation.screen.components.SonicFlowWaveform
 import com.example.sonicflow.presentation.viewmodel.PlayerViewModel
 import okhttp3.internal.concurrent.formatDuration
@@ -37,6 +43,9 @@ fun PlayerScreen(
     viewModel: PlayerViewModel,
     onBackClick: () -> Unit
 ) {
+    var showMenu by remember { mutableStateOf(false) }
+    var selectedTrackForMenu by remember { mutableStateOf<Track?>(null) }
+    val sheetState = rememberModalBottomSheetState()
     val currentTrack by viewModel.currentTrack.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
     val amplitudes by viewModel.waveform.collectAsState()
@@ -55,18 +64,58 @@ fun PlayerScreen(
         // TOP BAR
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             IconButton(onClick = onBackClick) { Icon(Icons.Default.KeyboardArrowDown, null, tint = Color.White) }
-            IconButton(onClick = { /* Menu */ }) { Icon(Icons.Default.MoreVert, null, tint = Color.White) }
+            IconButton(onClick = {
+                selectedTrackForMenu = track
+                showMenu = true
+            }) {
+                Icon(Icons.Default.MoreVert, null, tint = Color.White)
+            }
+        }
+
+        if (showMenu) {
+            ModalBottomSheet(
+                onDismissRequest = { showMenu = false },
+                sheetState = sheetState,
+                containerColor = SurfaceDark,
+                contentColor = Color.White
+            ) {
+                // Liste des actions
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 32.dp, top = 8.dp)
+                ) {
+                    OptionItem(
+                        icon = Icons.Default.QueueMusic,
+                        label = "Ajouter à la file d'attente"
+                    ) {
+                        viewModel.addToQueue(selectedTrackForMenu!!)
+                        showMenu = false
+                    }
+
+                    OptionItem(Icons.Default.Favorite, "Ajouter aux favoris") { /* Action */ }
+                    OptionItem(Icons.Default.PlaylistAdd, "Ajouter à une playlist") { /* Action */ }
+                    OptionItem(Icons.Default.Share, "Partager le morceau") { /* Action */ }
+                    OptionItem(Icons.Default.Info, "Détails de la piste") { showMenu = false }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
         // IMAGE
-        Surface(
-            modifier = Modifier.size(280.dp).aspectRatio(1f),
-            shape = RoundedCornerShape(32.dp),
-            shadowElevation = 12.dp
+        Box(
+            modifier = Modifier
+                .size(280.dp)
+                .aspectRatio(1f)
+                .shadow(elevation = 12.dp, shape = CircleShape)
+                .clip(CircleShape)
         ) {
-            TrackImage(track = currentTrack ?: track, modifier = Modifier.fillMaxSize())
+            TrackImage(
+                track = currentTrack ?: track,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
         }
 
         Spacer(modifier = Modifier.height(32.dp))

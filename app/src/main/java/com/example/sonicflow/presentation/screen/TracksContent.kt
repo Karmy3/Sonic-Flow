@@ -95,7 +95,8 @@ fun TrackItem(
 }
 
 @Composable
-fun TrackImage(track: Track, modifier: Modifier = Modifier) {
+fun TrackImage(track: Track, modifier: Modifier = Modifier,
+               contentScale: ContentScale = ContentScale.Crop) {
     val context = LocalContext.current
 
     val albumArtUri = remember(track.albumId) {
@@ -131,7 +132,10 @@ fun TrackImage(track: Track, modifier: Modifier = Modifier) {
     ) {
         val state = painter.state
         if (state is AsyncImagePainter.State.Success) {
-            SubcomposeAsyncImageContent()
+            SubcomposeAsyncImageContent(
+                modifier = Modifier.fillMaxSize(),
+                contentScale = contentScale
+            )
         } else {
             Box(
                 modifier = Modifier.fillMaxSize().background(SurfaceDark),

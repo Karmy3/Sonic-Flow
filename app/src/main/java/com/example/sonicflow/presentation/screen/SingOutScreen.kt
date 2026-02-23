@@ -80,7 +80,8 @@ fun SignOutScreen(
                 Text(
                     text = "Sign Out",
                     color = Color.White,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
 
@@ -93,7 +94,8 @@ fun SignOutScreen(
                 Text(
                     text = "Stay Logged In",
                     color = PurpleMain,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }

@@ -338,7 +338,7 @@ fun MiniPlayer(
                 Text(track.artist, color = Color.Gray, fontSize = 12.sp, maxLines = 1)
             }
 
-            // Bouton Favoris (Optionnel, comme sur ton image)
+            // Bouton Favoris (Optionnel)
             Icon(
                 imageVector = Icons.Default.FavoriteBorder,
                 contentDescription = null,
